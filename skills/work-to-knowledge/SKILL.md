@@ -15,6 +15,7 @@ Resolve references and helper paths relative to this loaded `SKILL.md` directory
 - For configured work, load only the config at the exact path in the permanent harness instruction. Never search private folders for an alternative config.
 - For journaling, debriefing, links, and checkpoints, read [workflow](references/workflow.md).
 - See [examples](references/examples.md) for synthetic coding and marketing cases.
+- When the user asks to see their notes in a browser, read [panel](references/panel.md). It is read-only and never part of the recording loop.
 
 ## Gate before recording
 

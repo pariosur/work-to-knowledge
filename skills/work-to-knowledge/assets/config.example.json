@@ -17,5 +17,14 @@
     "existing_path": null,
     "allow_existing_updates": false,
     "mastery_evidence": "A user-reviewed independent exercise or explanation with recorded evidence"
+  },
+  "panel": {
+    "taxonomy": null,
+    "usage_log": null,
+    "ask": {
+      "enabled": false,
+      "model": "sonnet",
+      "repos": []
+    }
   }
 }
