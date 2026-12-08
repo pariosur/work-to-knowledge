@@ -237,11 +237,11 @@ function today(){
  const day=d=>d==t0?"Today":d==y0?"Yesterday":new Date(d+"T12:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
  const area=t=>{const a=P[t.p].a;return a&&A[a]?A[a].k:P[t.p].k};
  const groups=ts=>{const g={};ts.forEach(t=>(g[area(t)]??=[]).push(t));return Object.entries(g).sort((x,y)=>y[1].length-x[1].length)};
- /* every task folds: a live one shows its one-line why, and its decisions and what was learned open on click */
+ /* every task folds: a live one shows its summary (or the first sentence of its why), and its decisions and what was learned open on click */
  const row=t=>{const n=(t.notes||[]).length,m=t.live?t.d.length:0,open=openN.has(t.id),pl=(k,w)=>k?`${k} ${w}${k==1?"":"s"}`:"";
   const lab=[pl(m,"decision"),n?n+" learned":""].filter(Boolean).join(", ");
   return`<div class="trow"><button class="tn${t.live?" now":""}" data-id="t:${esc(t.id)}">${esc(t.what)}</button>${lab?`<button class="tc" data-notes="${escA(t.id)}">${open?"hide":lab}</button>`:""}`
-  +(t.live&&t.why?`<div class="ts">${esc(t.why)}</div>`:"")
+  +((s=>t.live&&s?`<div class="ts">${esc(s)}</div>`:"")(t.sum||t.why.split(/(?<=[.;])\s/)[0]))
   +(open?(t.notes||[]).map(w=>`<div class="tl m">${esc(w)}</div>`).join("")+(t.live?t.d.map(d=>`<div class="tl">${esc(d.w)}</div>`).join(""):""):"")+`</div>`};
  const live=T.filter(t=>t.live).reverse(),done=T.filter(t=>!t.live).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
  const days=[];for(const t of done){let d=days.find(x=>x.d==t.date);if(!d){if(days.length>=6)break;days.push(d={d:t.date,ts:[]})}d.ts.push(t)}

@@ -72,7 +72,7 @@ def journal(f, cs):
             pcs += [c for c in linked if c not in pcs]
     day = max(days) if days else datetime.date.fromtimestamp(f.stat().st_mtime).isoformat()
     return {'id': tid, 'n': tid, 'date': day, 'p': field(lines, 'Topic') or 'unsorted',
-            'what': next((l[2:].strip() for l in lines if l.startswith('# ')), tid), 'why': field(lines, 'Why') or '',
+            'what': next((l[2:].strip() for l in lines if l.startswith('# ')), tid), 'why': field(lines, 'Why') or '', 'sum': field(lines, 'Summary') or '',
             'live': (field(lines, 'Status') or '').lower() not in DONE, 'd': decisions, 'pc': pcs, 'file': f.name,
             'notes': [w for w, _ in notes], 'retired': [],
             'nm': [{'ref': f'{tid}#{i + 1}', 'src': s, 'status': 'reported'} for i, (_, s) in enumerate(notes)]}

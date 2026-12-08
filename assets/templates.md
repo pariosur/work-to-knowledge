@@ -9,6 +9,7 @@ Adapt headings to the task; omit empty sections. IDs are stable machine-readable
 Task ID: stable-task-id
 Status: in progress
 Topic: optional-topic-key
+Summary: optional one line, under 12 words, on what the task does
 Why: optional reason the work exists
 Next: concrete next action
 
@@ -19,7 +20,7 @@ Next: concrete next action
 - event-id | ISO timestamp | concept: how the task used a concept, when no one decision did ([Concept](../concepts/concept.md))
 ```
 
-`Topic`, `Why`, `key decision`, `learned` and `concept` are optional. The [learning panel](../references/panel.md) reads them. Use `key decision` at most once per task, and log `learned` only with a source you inspected.
+`Topic`, `Summary`, `Why`, `key decision`, `learned` and `concept` are optional. The [learning panel](../references/panel.md) reads them. Use `key decision` at most once per task, and log `learned` only with a source you inspected.
 
 ## Debrief
 
