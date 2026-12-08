@@ -13,6 +13,8 @@ An agent can finish a task while the reasoning behind it disappears into a chat.
 - **Connected concept notes** that bring together your work and relevant passages from sources you approve, such as books, articles, podcasts, or research notes.
 - **An optional learning roadmap** shaped around your objective and prerequisites. Encountering a concept stays separate from demonstrating mastery.
 
+- **An optional learning panel**, a local page with a daily quiz, a map of your topics, and each task's trail of decisions. It reads the notes and changes nothing. Run it on a remote machine and open it through an SSH tunnel. See [the panel guide](references/panel.md).
+
 Everything is ordinary Markdown. Use your usual editor, or an Obsidian vault if you prefer. Coding, research, marketing, and operations can all use the same loop.
 
 ## A small example

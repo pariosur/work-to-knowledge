@@ -7,7 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / 'skills' / 'work-to-knowledge'
 FILES = ('SKILL.md', 'LICENSE', 'assets/config.example.json', 'assets/templates.md',
          'references/setup.md', 'references/harnesses.md', 'references/workflow.md',
-         'references/examples.md', 'scripts/loop_state.py')
+         'references/examples.md', 'references/panel.md', 'scripts/loop_state.py',
+         'scripts/panel.py', 'assets/panel.html')
 
 
 def sync(check=False):

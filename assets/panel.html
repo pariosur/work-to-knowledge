@@ -1,0 +1,462 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning panel</title>
+<!--
+Work to Knowledge learning panel. Served by scripts/panel.py, which reads the configured store.
+Views: ?variant=T today, B map, A one task as a trail (&task=ID).
+-->
+<style>
+:root{--why:var(--ink);--what:var(--ink);--how:#8e8e8e;--dom:var(--ink);--ink:#dcddde;--line:#3f3f3f;--mut:#8e8e8e;--acc:#a68af9;--paper:#1e1e1e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "ET Book",Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+select{font:inherit;color:var(--ink);background:var(--paper);border:0;border-bottom:1px solid var(--line);padding:2px 0;max-width:100%}
+.lab{font-variant:small-caps;letter-spacing:.06em;font-size:13px;color:var(--mut)}
+.sub{color:var(--mut);font-style:italic}
+
+/* A: trail */
+.trail{max-width:430px;margin:0 auto;padding:28px 16px 130px}
+.row{position:relative;padding:0 0 18px 22px;margin-left:8px;border-left:1px solid var(--line);opacity:0}
+.row.in{opacity:1}
+.row:last-child{border-color:transparent}
+.row::before{content:"";position:absolute;left:-3px;top:9px;width:5px;height:5px;border-radius:50%;background:var(--ink)}
+.row.big::before{left:-4px;top:8px;width:7px;height:7px}
+.row.live::before{background:var(--acc);animation:pulse 1.4s infinite}
+.txt{font-size:16px}
+.how{margin-top:2px}.how .lab{display:inline;margin-right:6px}
+.trail .crumbs{color:var(--mut);font-style:italic;font-size:13px;margin:0 0 22px}.trail .crumbs button{border-bottom:1px solid var(--line)}.trail .crumbs button:hover{color:var(--acc)}.deb{margin:6px 0 0 30px}.deb a{color:var(--mut);margin-left:10px;text-decoration:none}#deb{margin-top:10px;font-size:14px;line-height:1.5}#deb p{margin:4px 0 8px}#deb .dh{margin:16px 0 4px}#deb .dl{margin:0 0 6px;padding-left:12px;border-left:1px solid var(--line)}#deb code{font:12px ui-monospace,Menlo,monospace}#deb b{font-weight:400;color:var(--ink)}
+.trail .nsrc{font-size:12px;word-break:break-all;margin-top:2px}.trail s{color:var(--mut)}.trail .how .sub{margin-top:2px;font-size:13px}.trail .how .chip{margin-right:0}
+.today{max-width:440px;margin:0 auto;padding:52px 20px 120px}
+.today h2{font-size:14px;font-weight:400;margin:30px 0 4px;border-bottom:1px solid var(--line);padding-bottom:5px;display:flex;justify-content:space-between;align-items:baseline}
+.today h2>button{font-variant:small-caps;letter-spacing:.06em;color:var(--ink)}.today h2>button[data-day]:hover{color:var(--acc)}
+.today h2 span{font-style:italic;font-size:12px;color:var(--mut)}.today h2 span button{border-bottom:1px solid var(--line)}.today h2 span button:hover{color:var(--acc)}
+.case{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0 16px;margin:0 0 6px}
+.ch{display:flex;justify-content:space-between;font-size:11px;font-variant:small-caps;letter-spacing:.08em;color:var(--mut)}.ch span:last-child{font-variant:normal;font-style:italic;letter-spacing:0;font-size:12px}
+.ck{display:block;text-align:left;font-size:17px;font-style:italic;margin:8px 0 5px}.ck:hover{color:var(--acc)}
+.cr{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.cr:first-of-type{border-top:0;padding-top:0}.cr .ck{font-size:15px}.cr .clue{font-size:13px;margin-bottom:6px}.cr .cq{font-size:14px;margin-bottom:4px}
+.ca{font-size:14px;color:var(--acc);margin:2px 0}.ca.mono{font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}.cy{font-size:12.5px;color:var(--mut);text-decoration:line-through}.cr .cw{margin:6px 0 0}
+.ct{font-size:19px;font-style:italic;margin:6px 0 6px}.clue{font-size:14px;line-height:1.45;color:var(--mut);margin-bottom:12px}.cq{font-size:15px;line-height:1.4;margin:0 0 8px}
+.co{display:block;width:100%;text-align:left;font-size:14px;line-height:1.4;padding:6px 0 6px 16px;position:relative}.co::before{content:"";position:absolute;left:1px;top:13px;width:6px;height:6px;border-radius:50%;border:1px solid var(--mut)}
+.co:hover{color:var(--acc)}.co.ok{color:var(--ink)}.co.ok::before{background:var(--acc);border-color:var(--acc)}.co.no{color:var(--mut);text-decoration:line-through}.co.off{color:var(--mut)}.co.ok,.co.no,.co.off{cursor:default}
+.cc{overflow-x:auto;margin:0 0 4px}.co.code{font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;padding:2px 0 2px 16px}.co.code::before{top:7px}
+#askb{display:none;position:fixed;right:14px;bottom:14px;z-index:9;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:3px 12px;font-size:13px;color:var(--mut)}#askb:hover{color:var(--acc);border-color:var(--acc)}
+#askp{position:fixed;right:10px;bottom:48px;z-index:9;width:min(380px,calc(100vw - 20px));max-height:72vh;display:none;flex-direction:column;background:var(--paper);border:1px solid var(--line);box-shadow:0 8px 28px #0008;font-size:14px;line-height:1.45}
+#askp.on{display:flex}#askm{overflow:auto;padding:10px 12px;flex:1}#askm .q{color:var(--acc);margin:10px 0 4px}#askm .a p{margin:0 0 8px}#askm .st{color:var(--mut);font-size:12px}#askm .a code{font-size:12px}#askm a,.deb a{color:var(--acc)}
+#askf{border-top:1px solid var(--line);padding:8px 12px}#askf textarea{font:inherit;width:100%;box-sizing:border-box;background:var(--paper);color:var(--ink);border:0;outline:0;resize:none;height:44px}
+.old summary{cursor:pointer;color:var(--mut);font-size:13px;margin:10px 0 4px}.old summary:hover{color:var(--acc)}.cn{font-size:14px;margin:2px 0 4px}.cn input{font:inherit;width:70px;background:var(--paper);color:var(--ink);border:0;border-bottom:1px solid var(--mut);padding:2px 0}.cn b{font-weight:400;color:var(--acc)}
+.cw{font-size:13.5px;line-height:1.45;font-style:italic;margin:10px 0 10px;padding-left:12px;border-left:1px solid var(--line)}.cl{font-size:13px;font-style:italic;border-bottom:1px solid var(--line)}.cl:hover{color:var(--acc)}
+.tg{font-size:11px;font-variant:small-caps;letter-spacing:.08em;color:var(--mut);margin:18px 0 6px}
+.trow{margin:0 0 11px}.tn{text-align:left;font-size:14.5px;line-height:1.4}.tn.now{color:var(--acc)}.tn.kb{text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}.tn:hover{color:var(--acc)}
+.tc{font-size:11.5px;font-style:italic;color:var(--mut);margin-left:8px;white-space:nowrap;border-bottom:1px solid var(--line)}.tc:hover{color:var(--acc)}
+.tl{font-size:13px;line-height:1.45;color:var(--mut);margin:5px 0 0 2px;padding-left:12px;border-left:1px solid var(--line)}.tl.m{font-style:italic;color:var(--ink);opacity:.8}
+.chips{display:inline}.chips:not(:empty)::before{content:""}
+.chip{font-style:italic;font-size:13px;color:var(--mut);margin-right:10px;border-bottom:1px solid var(--line)}
+.chip:hover{color:var(--acc)}
+.st{font-style:italic;font-size:13px;color:var(--acc);margin-left:6px;white-space:nowrap}
+@keyframes pulse{50%{opacity:.2}}
+
+/* B and C: svg */
+svg{display:block;width:100vw;height:100vh}
+.star{display:none}.n .hit{fill:transparent!important;stroke:none!important;animation:none!important}
+.n{opacity:.13;transition:opacity 1s;cursor:pointer}
+.n text{fill:var(--ink);font-size:12.5px;text-anchor:middle;opacity:0;transition:opacity .4s;pointer-events:none}
+.n.lit{opacity:1}.lines .n.lit text{opacity:.8}.hov .n.lit.hl text{opacity:1}
+.n.p circle,.n.t circle{fill:var(--ink)}.n.c circle{fill:#6f6f6f}
+.n.d circle:first-child{fill:var(--paper);stroke:var(--ink);stroke-width:1}
+.n.a text,.n.s text,.n.p.top text{font-size:16px;font-variant:small-caps;letter-spacing:.05em}.n.a.lit text,.n.s.lit text,.n.p.top.lit text{opacity:1}.n.p text{font-style:italic}.n.p.lit text{opacity:.7}.n.a circle{fill:var(--ink)}.n.s{opacity:.4}.n.s.lit{opacity:1}.n.s text{opacity:1}.n.s circle:first-child{fill:var(--paper);stroke:var(--ink);stroke-width:1;stroke-dasharray:2 2}
+.n.d text{font-style:italic}.n.d.lit text{opacity:.65}
+.n.live circle:first-child{fill:var(--acc);animation:pulse 1.4s infinite}
+.e{stroke:var(--ink);stroke-width:.5;opacity:.05;transition:opacity 1s;fill:none}
+.e.lit{opacity:.3}.e.spine{opacity:.55!important;stroke-width:1.3}.cap{fill:var(--mut);font-size:14px;font-style:italic}
+.hov .n.lit:not(.hl){opacity:.25}.hov .e{opacity:.05}.hov .e.hl{opacity:1;stroke:var(--acc)}
+svg.vert{height:auto}
+.vert .n{transition:transform .3s cubic-bezier(.33,1,.68,1),opacity .18s}
+.vert .n.hide{opacity:0!important;pointer-events:none}
+.vert .e{transition:d .3s cubic-bezier(.33,1,.68,1),opacity .18s;stroke-width:.6}
+.vert .e.spine{opacity:.4!important;stroke-width:.8}
+.vert .n text{text-anchor:start}.vert .n.s text{text-anchor:end}
+.vert .n.s text,.vert .n.a text{font-size:13.5px}.vert .n.p text{font-size:12px}
+.vert .n.s circle:first-child{stroke-dasharray:none;stroke-width:.8}
+.vert .n.t.ln.lit text{opacity:1;font-size:12.5px}.vert .n.x.lit text{opacity:.7;font-size:12px}.vert .n.m.lit text{opacity:.95;font-size:12px;font-style:italic}.vert .n.x circle:first-child{fill:var(--mut)}.vert .n.m circle:first-child{fill:var(--paper);stroke:var(--ink);stroke-width:.8}
+.vert .n.t.now.lit text{opacity:1;fill:var(--acc)}.vert .n.new{animation:arrive 1.1s ease-out}@keyframes arrive{from{opacity:0}}
+.vert .cap{transition:opacity .2s}.vert:not(.d0) .cap{opacity:0!important}.vert .n.s text,.vert .n.a text{transition:font-size .3s,opacity .2s}.vert.d1 .n.s text{font-size:10px}.vert.d1 .n.s.lit text{opacity:.5}.vert.d1 .n.s.srv text{opacity:1}
+.vert.d2 .n.a text{font-size:10px}.vert.d2 .n.a.lit text{opacity:.5}.vert.d2 .n.a.up.lit text{opacity:1}.vert .e.hide{opacity:0!important}.vert .n.s.srv circle:first-child{fill:var(--ink)}
+.vert .n text{pointer-events:auto}.vert .n.o.lit text{opacity:.75;font-size:12px;font-style:italic;fill:var(--mut);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.vert .n.foc text{fill:var(--acc)}.vert .n.kb text{text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px;opacity:1}.vert .n.kb circle:first-child{fill:var(--acc);stroke:var(--acc)}
+.vert .n.t text{paint-order:stroke;stroke:var(--paper);stroke-width:4px}
+@media(prefers-reduced-motion:reduce){.vert .n,.vert .e{transition:none}}
+.lane{stroke:var(--ink);stroke-width:.6;opacity:.35}
+.lanel{fill:var(--ink);font-size:13px;font-variant:small-caps;letter-spacing:.05em}
+.arc{stroke-width:.7}
+.lines{padding-bottom:120px}.lines svg{height:auto;min-width:900px}
+.legend{max-width:900px;margin:0 auto;padding:0 16px}
+
+#card{position:fixed;right:18px;top:40px;width:250px;max-width:calc(100vw - 36px);max-height:78vh;overflow:auto;background:var(--paper);border-left:1px solid var(--line);padding:0 0 0 14px;z-index:5;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .25s,transform .32s cubic-bezier(.4,0,.2,1)}
+#card.on{opacity:1;pointer-events:auto;transform:none}
+.n.sel circle:first-child{fill:var(--acc)!important;stroke:var(--acc)!important}
+/* narrow window: the card is a sheet that slides up from the bottom, and the page gains room so nothing hides behind it */
+@media(max-width:899px){#card{left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;max-height:42vh;border-left:0;border-top:1px solid var(--line);padding:14px 18px 18px;opacity:1;transform:translateY(100%);box-shadow:0 -10px 28px #0007}#card.on{transform:none}#card button.x{right:18px;top:14px}body #hud{background:var(--paper);right:0;left:0;top:0;padding:8px 14px;border-bottom:1px solid var(--line)}body #hud button:first-child{margin-left:0}}
+@media(prefers-reduced-motion:reduce){#card{transition:none}}
+#card h3{margin:0 0 6px;font-size:17px;font-weight:400;font-style:italic}
+#card b{font-weight:400}
+#card .it{display:block;text-align:left;width:100%;padding:5px 0}
+#card button.it:hover{color:var(--acc)}
+#card .x{position:absolute;right:0;top:0;color:var(--mut);font-style:italic;font-size:12px;border-bottom:1px solid var(--line)}
+#card .open{margin-top:8px;font-style:italic;border-bottom:1px solid var(--line)}
+#hud{position:fixed;left:18px;top:12px;color:var(--mut);font-size:12px;font-style:italic;z-index:4}
+#hud .crumbs button{margin-left:0}#hud .crumbs{margin-left:10px}#hud .crumbs{margin-right:6px}#hud b{font-weight:400;color:var(--ink)}
+#hud button{border-bottom:1px solid var(--line);margin-left:10px}
+body.ask #askb{display:block}
+</style>
+<div id="hud"></div>
+<div id="app"></div>
+<aside id="card"></aside>
+<script>
+let S={},A={},C={},showC=true,P={},D={},T=[];
+const NAMES={A:"Trail",B:"Map",T:"Today"};
+const $=s=>document.querySelector(s),app=$("#app"),hud=$("#hud"),cardEl=$("#card");
+const q=new URLSearchParams(location.search),ALL=q.get("step")=="all";
+let from="T",tk=0;let V=NAMES[q.get("variant")]?q.get("variant"):"T",cur=q.get("task")||null,step=0,timers=[];
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const chip=(id,l,c)=>`<button class="chip" style="--c:var(--${c})" data-id="${id}">${l}</button>`;
+const lab=(l,c)=>`<div class="lab" style="--c:var(--${c})">${l}</div>`;
+const stTag=d=>d.st?`<span class="st">standing</span>`:"";
+
+function go(v,t){if(V=="B")mapY=scrollY;if(v=="A"&&V!="A")from=V;V=v;if(t)cur=t;log("view",v=="A"?"trail "+cur:NAMES[v]);q.set("variant",V);q.set("task",cur);try{history.replaceState(0,"","?"+q)}catch(e){}render()}
+function render(){timers.forEach(clearTimeout);timers=[];card();hud.innerHTML="";({A:trail,B:world,T:today})[V]()}
+
+/* ---------- A: one task as a growing trail ---------- */
+function trail(){
+ /* One task: why it exists, what it built, what the agent learned about the domain, then each decision with its pattern. */
+ const t=T.find(x=>x.id==cur)||T[T.length-1];if(!t){app.innerHTML="";return}const p=P[t.p],ar=p.a&&A[p.a];
+ const rows=[
+  `<div class="row big" style="--c:var(--why)">${lab("WHY","why")}<div class="txt">${esc(t.why||p.t)}</div></div>`,
+  `<div class="row big" style="--c:var(--what)">${lab("WHAT","what")}<div class="txt">${esc(t.what)}</div></div>`,
+  ...(t.notes||[]).map((w,i)=>{const m=(t.nm||[])[i]||{};return`<div class="row note" style="--c:var(--what)">${lab("LEARNED","dom")}<div class="txt"><i>${esc(w)}</i></div><div class="sub nsrc">${m.status||"reported"}${m.by?" by "+esc(m.by):""}${m.stale?", source changed since":""}${m.src?" · "+esc(m.src):" · no source"}</div></div>`}),
+  ...(t.retired||[]).map(m=>`<div class="row note" style="--c:var(--mut)">${lab("RETIRED","dom")}<div class="txt"><s>${esc(m.w)}</s></div><div class="sub nsrc">${m.why?esc(m.why)+" · ":""}marked wrong by ${esc(m.by||"a later task")}</div></div>`),
+  ...t.d.map(d=>`<div class="row" style="--c:var(--what)">${lab("DECIDED","what")}<div class="txt">${esc(d.w)}${d.key?`<span class="st">key</span>`:""}</div>
+   ${d.c?`<div class="how">${lab("HOW","how")}${chip("c:"+d.c,d.c,"how")}${C[d.c]?`<div class="sub">${esc(C[d.c])}</div>`:""}</div>`:""}</div>`),
+  t.live?`<div class="row live" style="--c:var(--how)"><div class="sub">agent working…</div></div>`
+      :`<div class="row big" style="--c:var(--how)">${lab("DONE","how")}<div class="sub">${t.d.length} decisions${(t.notes||[]).length?`, ${t.notes.length} learned`:""}</div></div>`];
+ const deb=t.deb?`<div class="deb"><button class="cl" data-deb="${esc(t.deb)}">Read the debrief</button><div id="deb"></div></div>`:"";
+ app.innerHTML=`<div class="trail"><p class="crumbs"><button data-today>today</button> · <button data-map>map</button>${ar?` › <button data-fo="a:${p.a}">${ar.k}</button>`:""} › <button data-fo="p:${t.p}">${p.k}</button></p>${rows.join("")}${deb}</div>`;
+ app.querySelectorAll(".row").forEach(r=>r.classList.add("in"));scrollTo(0,0);
+}
+
+
+/* ---------- T: today, the front page ---------- */
+const openD=new Set(),openN=new Set(),copyText={};let firstDay=true;
+/* ---------- the daily round ---------- */
+/* A few questions a day, mixed: the hardest unanswered question from each of the most recent tasks that have a case,
+   plus one about a concept a decision used. Answered questions are remembered in this browser, each answer
+   goes to the local usage log, and the finished round stays on the page with its answers. */
+let K=[],rd=null;
+const isoDay=()=>new Date().toLocaleDateString("en-CA");
+const store=(k,v)=>{try{if(v!==undefined)localStorage.setItem(k,JSON.stringify(v));return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return v===undefined?null:v}};
+const hash=x=>{let h=7;for(const ch of String(x))h=(h*31+ch.charCodeAt(0))>>>0;return h};
+function mix(x){ /* case files tend to put the right option second, so show the options in an order fixed per question */
+ if(x.type!="choice")return x;const o=x.options.map((t,i)=>({t,i})).sort((p,q)=>hash(x.id+p.t)-hash(x.id+q.t));
+ return{...x,options:o.map(p=>p.t),answer:o.findIndex(p=>p.i==x.answer)}}
+function caseQs(solved){ /* each step stands alone: its context is the clue plus what the earlier steps revealed,
+   so a step is skipped once a later step of the same case has been answered, because that already gave it away */
+ return K.map(c=>c.steps.map((x,i)=>({...x,id:`${c.task}#${i}`,task:c.task,date:c.date,title:c.title,hard:x.hard||i+1,context:[c.clue,...c.steps.slice(0,i).map(y=>y.why)].join(" ")}))
+  .filter((x,i,all)=>!solved.includes(x.id)&&!all.slice(i+1).some(y=>solved.includes(y.id))).sort((x,y)=>y.hard-x.hard)[0]).filter(Boolean).sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:0).slice(0,3).map(mix)}
+function patternQ(solved,seed){ /* which pattern did this decision use; the wrong options are other patterns, nearby ones first */
+ const names=Object.keys(C),cand=[];[...T].reverse().forEach(t=>t.d.forEach((d,j)=>{if(d.c&&C[d.c]&&!solved.includes(`pat:${t.id}#${j}`))cand.push({t,d,j})}));
+ if(!cand.length||names.length<3)return null;
+ const{t,d,j}=cand[seed%Math.min(cand.length,12)],by=(x,y)=>hash(x+seed)-hash(y+seed);
+ const near=[...new Set(T.filter(x=>x.p==t.p).flatMap(x=>x.d.map(y=>y.c)).filter(c=>c&&c!=d.c&&C[c]))].sort(by),far=names.filter(n=>n!=d.c&&!near.includes(n)).sort(by);
+ const opts=[d.c,...[...near,...far].slice(0,2)].sort(by);
+ return{id:`pat:${t.id}#${j}`,task:t.id,title:"Name the concept",type:"choice",context:`${t.what}. The agent decided: ${d.w}.`,q:"Which concept is that?",options:opts,answer:opts.indexOf(d.c),why:C[d.c]}}
+function round(){
+ if(rd&&rd.day==isoDay())return rd;
+ const saved=store("trailRound");if(saved&&saved.day==isoDay()&&saved.qs&&saved.qs.length)return rd=saved;
+ if(!K.length&&!Object.keys(C).length)return null;
+ const solved=store("trailSolved")||[],qs=caseQs(solved),pq=patternQ(solved,hash(isoDay()));if(pq)qs.push(pq);
+ return qs.length?rd=store("trailRound",{day:isoDay(),qs,res:[],i:0,done:false}):null}
+function answer(v){const r=round();if(!r||r.done||r.res[r.i])return;const x=r.qs[r.i],right=Number(v)==x.answer;
+ r.res[r.i]={v:Number(v),right};store("trailRound",r);log("round",`${x.id} ${x.type} ${right?"right":"wrong"}`);today()}
+function nextStep(){const r=round();if(!r||r.done||!r.res[r.i])return;
+ if(r.i<r.qs.length-1)r.i++;else{r.done=true;store("trailSolved",[...new Set([...(store("trailSolved")||[]),...r.qs.map(x=>x.id)])]);log("round done",`${r.res.filter(x=>x.right).length}/${r.qs.length}`)}
+ store("trailRound",r);today()}
+function nextQs(r){const solved=store("trailSolved")||[],qs=caseQs(solved),pq=patternQ(solved,hash(isoDay()+r.qs.length));if(pq)qs.push(pq);return qs}
+function more(){const r=round();if(!r||!r.done)return;const qs=nextQs(r);if(!qs.length)return;
+ r.i=r.from=r.qs.length;r.qs.push(...qs);r.done=false;store("trailRound",r);log("round more",String(qs.length));today()}
+function roundHTML(){
+ const r=round();if(!r)return"";
+ const shown=x=>x.type=="number"?String(x.answer):esc(x.type=="line"?x.code[x.answer].trim():x.options[x.answer]);
+ const head=x=>`<button class="ck" data-id="t:${esc(x.task)}">${esc(x.title)}</button><div class="clue">${esc(x.context)}</div><div class="cq">${esc(x.q)}</div>`;
+ if(r.done)return`<div class="case"><div class="ch"><span>Daily round</span><span>${r.res.filter(x=>x.right).length} of ${r.qs.length} right${nextQs(r).length?"":", new round tomorrow"}</span></div>${nextQs(r).length?`<button class="cl" data-cmore>${nextQs(r).length} more</button>`:""}`
+  +((rows,fr=r.from??Math.max(0,r.qs.length-4))=>rows.slice(fr).join("")+(fr?`<details class="old"><summary>${fr} earlier answers</summary>${rows.slice(0,fr).join("")}</details>`:""))(r.qs.map((x,i)=>{const z=r.res[i]||{};return`<div class="cr">${head(x)}<div class="ca${x.type=="line"?" mono":""}">${shown(x)}</div>${z.right?"":`<div class="cy">you said ${x.type=="number"?z.v:esc(x.type=="line"?(x.code[z.v]||"").trim():x.options[z.v]||"")}</div>`}<div class="cw">${esc(x.why)}</div></div>`}))+`</div>`;
+ const x=r.qs[r.i],z=r.res[r.i],mark=i=>!z?"":i==x.answer?" ok":i==z.v?" no":" off";
+ let body="";
+ if(x.type=="choice")body=x.options.map((o,i)=>`<button class="co${mark(i)}" data-copt="${i}">${esc(o)}</button>`).join("");
+ if(x.type=="line")body=`<div class="cc">${x.code.map((o,i)=>`<button class="co code${mark(i)}" data-copt="${i}">${esc(o)||"&nbsp;"}</button>`).join("")}</div>`;
+ if(x.type=="number")body=z?`<div class="cn">You said ${z.v}. It was <b>${x.answer}</b>.</div>`:`<div class="cn"><input id="cnum" type="number" inputmode="numeric" aria-label="Your guess"> <button class="cl" data-cnum>guess</button></div>`;
+ return`<div class="case"><div class="ch"><span>Daily round</span><span>${r.i+1} of ${r.qs.length}</span></div>${head(x)}${body}${z?`<div class="cw">${z.right?"Right.":"Not quite."} ${esc(x.why)}</div><button class="cl" data-cnext>${r.i<r.qs.length-1?"next":"finish"}</button>`:""}</div>`;
+}
+/* The debrief is a Markdown note in the store. Show it under the trail with light formatting. */
+function md(text){
+ const inline=x=>esc(x).replace(/!\[\[[^\]]*\]\]/g,"").replace(/\[\[([^\]|]*)\|([^\]]*)\]\]/g,"$2").replace(/\[\[([^\]]*)\]\]/g,(m,a)=>a.split("/").pop()).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>")
+  .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/(^|[\s(])(https?:\/\/[^\s<)]*[^\s<).,])/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+ return text.replace(/^---[\s\S]*?---\s*/,"").split("\n").map(l=>l.startsWith("## ")?`<div class="lab dh">${inline(l.slice(3))}</div>`:l.startsWith("# ")?"":/^Journal:/.test(l)?"":l.startsWith("- ")?`<div class="dl">${inline(l.slice(2))}</div>`:l.trim()?`<p>${inline(l)}</p>`:"").join("")}
+async function debrief(name){const el=$("#deb");if(!el)return;if(el.innerHTML){el.innerHTML="";return}
+ log("debrief",name);try{const r=await fetch("/debrief?name="+encodeURIComponent(name));el.innerHTML=r.ok?md(await r.text()):`<p class="sub">Could not load the debrief.</p>`}catch(e){el.innerHTML=`<p class="sub">Could not load the debrief.</p>`}
+ el.scrollIntoView({behavior:"smooth",block:"nearest"})}
+function today(){
+ /* What is in progress, then what finished, newest day first. Built for running many tasks at once and for standup:
+    task names grouped by product area, the latest day open and earlier days folded to one line,
+    and what was learned kept behind a small count until you ask for it. */
+ const iso=d=>d.toLocaleDateString("en-CA"),t0=iso(new Date()),y0=iso(new Date(Date.now()-864e5));
+ const day=d=>d==t0?"Today":d==y0?"Yesterday":new Date(d+"T12:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+ const area=t=>{const a=P[t.p].a;return a&&A[a]?A[a].k:P[t.p].k};
+ const groups=ts=>{const g={};ts.forEach(t=>(g[area(t)]??=[]).push(t));return Object.entries(g).sort((x,y)=>y[1].length-x[1].length)};
+ const row=t=>{const n=(t.notes||[]).length,open=t.live||openN.has(t.id);
+  return`<div class="trow"><button class="tn${t.live?" now":""}" data-id="t:${esc(t.id)}">${esc(t.what)}</button>${n&&!t.live?`<button class="tc" data-notes="${esc(t.id)}">${open?"hide":n+" learned"}</button>`:""}`
+  +(open?(t.notes||[]).map(w=>`<div class="tl m">${esc(w)}</div>`).join("")+(t.live?t.d.map(d=>`<div class="tl">${esc(d.w)}</div>`).join(""):""):"")+`</div>`};
+ const live=T.filter(t=>t.live).reverse(),done=T.filter(t=>!t.live).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+ const days=[];for(const t of done){let d=days.find(x=>x.d==t.date);if(!d){if(days.length>=6)break;days.push(d={d:t.date,ts:[]})}d.ts.push(t)}
+ if(firstDay&&days[0]&&days[0].d){openD.add(days[0].d);firstDay=false}
+ const sec=(key,h,ts,open)=>{const n=ts.reduce((k,t)=>k+(t.notes||[]).length,0);
+  copyText[key]=h+"\n"+groups(ts).map(([a,x])=>a+"\n"+x.map(t=>"- "+t.what).join("\n")).join("\n");
+  return`<h2><button ${key=="live"?"":`data-day="${key}"`}>${h}</button><span>${ts.length} task${ts.length==1?"":"s"}${n?`, ${n} learned`:""}${open?` · <button data-copy="${key}">copy</button>`:""}</span></h2>`
+   +(open?groups(ts).map(([a,x])=>`<div class="tg">${a}</div>`+x.map(row).join("")).join(""):"")};
+ app.innerHTML=`<div class="today">${roundHTML()}${live.length?sec("live","In progress",live,true):""}${days.map(d=>sec(d.d,day(d.d),d.ts,openD.has(d.d))).join("")||(live.length?"":`<p class="sub">No tasks yet.</p>`)}</div>`;
+ hud.innerHTML=`<b>today</b><button data-map>map</button>`;
+ const num=$("#cnum");if(num)num.onkeydown=e=>{if(e.key=="Enter"&&num.value!=="")answer(num.value)};
+ const R=app.querySelectorAll(".tn");tk=Math.min(tk,Math.max(0,R.length-1));if(R[tk])R[tk].classList.add("kb");
+}
+
+/* ---------- shared graph for B and C ---------- */
+function graph(){
+ const N={},E=[],seen=new Set();
+ const add=(id,k,l,r,i)=>{const n=N[id]??={id,k,l,r,need:i,nb:new Set()};n.need=Math.min(n.need,i);return n};
+ const link=(a,b,i)=>{if(seen.has(a.id+b.id))return;seen.add(a.id+b.id);E.push([a,b,i]);a.nb.add(b.id);b.nb.add(a.id)};
+ Object.entries(S).forEach(([k,v])=>add("s:"+k,"s",v.k,8,1e9));
+ T.forEach((t,i)=>{const tn=add("t:"+t.id,"t",t.n,3.2,i);tn.w=t.what;tn.isLive=!!t.live;
+  (t.notes||[]).forEach((w,j)=>{const u=add(`m:${t.id}:${j}`,"m",w,1.2,i);u.par=tn.id;u.h=wrap(w,34).length});
+  t.d.forEach((d,j)=>{const u=add(`x:${t.id}:${j}`,"x",d.w,1.2,i);u.par=tn.id;u.key=!!d.key;u.h=wrap(d.w,34).length});
+  const p=P[t.p],pn=add("p:"+t.p,"p",p.k,p.a?5:5.5,i);link(tn,pn,i);
+  if(p.a){const an=add("a:"+p.a,"a",A[p.a].k,7.5,i);link(pn,an,i);A[p.a].s.forEach(x=>link(an,add("s:"+x,"s",S[x].k,8,i),i))}
+  t.d.forEach(d=>{(d.dom||[]).forEach(x=>D[x]&&link(tn,add("d:"+x,"d",D[x],4,i),i));if(showC&&d.c)link(tn,add("c:"+d.c,"c",d.c,1.6,i),i)})});
+ const ch=Object.keys(S).filter(k=>S[k].chain!==false);
+ ch.slice(1).forEach((k,i)=>{const x=N["s:"+ch[i]],y=N["s:"+k];link(x,y,Math.max(x.need,y.need))});
+ return{N:Object.values(N),E};
+}
+function wrap(s,w){const o=[];let l="";s.split(" ").forEach(x=>{if((l+" "+x).trim().length>w&&l){o.push(l);l=x}else l=(l+" "+x).trim()});if(l)o.push(l);return o.slice(0,4)}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const seen=new Set();let liveSig="";
+const VERT=()=>innerWidth<900;let focus=q.get("focus")||null,keep=false,played=false,mapY=0,kb=null;
+function rng(s){return()=>(s=(s*1664525+1013904223)%4294967296)/4294967296}
+let G;
+/* Fixed rows, top to bottom: lifecycle stages, product areas, problems, then each problem's tasks as a seed head. */
+function layout(){
+ if(G)return G;G=graph();const{N}=G,by=Object.fromEntries(N.map(n=>[n.id,n]));
+ const kids=(n,k)=>[...n.nb].map(i=>by[i]).filter(x=>x.k==k),mean=a=>a.reduce((s,x)=>s+x.x,0)/a.length;
+ if(G.vert=VERT()){
+  /* Narrow window. Overview: the lifecycle is a labelled column on the left, areas and problems to its right.
+     Once a branch is open (deep), the lifecycle column narrows and its labels shrink and dim, enough to still read the relations, and the branch slides left.
+     An open area shows its problems with larger dots and the other areas fold to one line.
+     An open problem shows what is known and decided there: domain notes, then key decisions, newest first, then the live task. */
+  const st=N.filter(n=>n.k=="s"),ar=N.filter(n=>n.k=="a"),ps=N.filter(n=>n.k=="p");
+  const fp=focus&&focus[0]=="p"&&by[focus]?focus:null,fa=fp?"a:"+P[focus.slice(2)].a:(focus&&by[focus]?focus:null),depth=G.depth=fp?2:fa?1:0,deep=depth>0;
+  /* per depth: 0 overview, 1 an area is open, 2 a problem is open. Each step right shows the parent column reduced and drops the grandparent. */
+  const SX=[140,102,-60][depth],AX=[164,122,14][depth],PX=[180,136,112][depth],LX=[196,150,126][depth],GX=[308,304,296][depth],PER=deep?9:8,D=deep?14:11;
+  G.wr=[34,41,45][depth];G.clip=[30,40,44][depth];
+  N.forEach(n=>{n.r={s:deep?3:4.5,a:depth==2?2:3,p:1.8,t:deep?3.6:2.5,c:1.6,d:3,x:1.2,m:1.6,o:0}[n.k];if(n.par)n.h=wrap(n.l,G.wr-2).length});
+  const subs=d=>N.filter(n=>n.par==d.id);
+  ar.forEach(a=>{const k=kids(a,"s");a.o=k.length?k.reduce((s,x)=>s+st.indexOf(x),0)/k.length:1e9});ar.sort((x,y)=>x.o-y.o);
+  let y=84;const row=p=>{const t=kids(p,"t");p.x=PX;p.y=y;
+   /* An open problem lists its tasks by name, newest first: the ten most recent as rows, older ones as dots.
+      Decisions and notes live inside the task and show in its trail. The one exception is the live task,
+      which shows what the agent has logged so far, because that is what is happening now. */
+   if(p.id==fp){let yy=y+26;const place=(u,x)=>{u.x=x;u.y=yy;u.put=1;yy+=u.h*15+5};
+    const ts=[...t].reverse(),named=ts.slice(0,10),plain=ts.slice(10);
+    named.forEach(d=>{d.x=LX;d.y=yy;d.ln=1;yy+=21;if(d.isLive){subs(d).forEach(u=>place(u,LX+14));yy+=4}});
+    yy+=4;plain.forEach((d,j)=>{d.x=LX+4+(j%18)*15;d.y=yy+Math.floor(j/18)*15});
+    y=yy+Math.max(plain.length?1:0,Math.ceil(plain.length/18))*15+16;return}
+   t.forEach((d,j)=>{d.x=GX+(j%PER)*D;d.y=y+Math.floor(j/PER)*D});y+=Math.max(1,Math.ceil(t.length/PER))*D+(deep?18:13)};
+  if(depth==2){ /* areas become a short reduced list on the left, the open area's problems are the main column */
+   ar.forEach((a,i)=>{a.x=AX;a.y=84+i*24;a.up=a.id==fa;const mine=kids(a,"p");
+    if(a.up)mine.forEach(row);else mine.forEach(p=>{p.hide=1;p.x=PX;p.y=a.y;kids(p,"t").forEach(t=>{t.hide=1;t.x=PX;t.y=a.y})})});
+   y=Math.max(y,84+ar.length*24)}
+  else ar.forEach(a=>{a.x=AX;a.y=y;y+=26;const mine=kids(a,"p");
+   if(fa&&a.id!=fa){a.cnt=mine.reduce((n,p)=>n+kids(p,"t").length,0);mine.forEach(p=>{p.hide=1;p.x=PX;p.y=a.y;kids(p,"t").forEach(t=>{t.hide=1;t.x=GX;t.y=a.y})});y+=2}
+   else{mine.forEach(row);y+=16}});
+  ps.filter(p=>p.y==null&&!p.hide).forEach(row);
+  const rest=N.filter(n=>n.k=="c"||n.k=="d");rest.forEach((n,i)=>{n.x=30+(i%32)*12;n.y=y+20+Math.floor(i/32)*12});
+  G.W=440;G.H=Math.max(y,depth==2?0:84+st.length*46)+40+Math.ceil(rest.length/32)*12;
+  st.forEach((n,i)=>{n.x=SX;n.y=84+i*46;n.srv=!!fa&&by[fa].nb.has(n.id);if(depth==2)n.hide=1}); /* fixed spacing, so the spine only slides sideways */
+  N.forEach(n=>{if((n.par||n.of)&&!n.put){n.hide=1;const q=by[n.par||n.of];n.x=q.x;n.y=q.y}});
+  return G;
+ }
+ N.forEach(n=>{if(n.par||n.of)n.hide=1});
+ /* tasks sit in a grid under their problem, COLS wide, oldest first, so more tasks make a column longer, not the map wider */
+ const COLS=6,CELL=14,GAP=108,ps=N.filter(n=>n.k=="p"),most=Math.max(1,...ps.map(p=>kids(p,"t").length));
+ const W=G.W=Math.max(1300,ps.length*GAP+140),H=G.H=Math.max(600,455+Math.ceil(most/COLS)*CELL+130);
+ const st=N.filter(n=>n.k=="s"),ch=st.filter(n=>S[n.id.slice(2)].chain!==false);
+ st.forEach(n=>{const i=ch.indexOf(n);n.y=100;n.x=i<0?W*(.87+.08*st.filter(x=>!ch.includes(x)).indexOf(n)):W*(.05+.74*i/Math.max(1,ch.length-1))});
+ const ar=N.filter(n=>n.k=="a");ar.forEach(a=>{const k=kids(a,"s");a.o=k.length?mean(k):W*2});ar.sort((x,y)=>x.o-y.o);
+ const order=ar.flatMap(a=>kids(a,"p"));ps.filter(p=>!order.includes(p)).forEach(p=>order.push(p));
+ const off=(W-order.length*GAP)/2+GAP/2;
+ order.forEach((p,i)=>{p.x=off+i*GAP;p.y=410;kids(p,"t").forEach((t,j)=>{t.x=p.x+(j%COLS-(COLS-1)/2)*CELL;t.y=p.y+48+Math.floor(j/COLS)*CELL})});
+ ar.forEach(a=>{a.x=mean(kids(a,"p"));a.y=255});
+ const rest=N.filter(n=>n.k=="c"||n.k=="d");rest.forEach((n,i)=>{n.x=W*(.04+.92*(i+.5)/rest.length);n.y=H-70+(i%2)*22});
+ return G;
+}
+function apply(){
+ document.querySelectorAll("[data-need]").forEach(e=>e.classList.toggle("lit",+e.dataset.need<step));
+ document.querySelectorAll(".n.t").forEach(e=>e.classList.toggle("live",step==T.length&&!!T.find(t=>"t:"+t.id==e.dataset.id)?.live));
+ const fpk=focus&&focus[0]=="p"&&P[focus.slice(2)]?focus.slice(2):null,fak=fpk?P[fpk].a:(focus?focus.slice(2):null);
+ hud.innerHTML=`<button data-today>today</button>`+(focus&&A[fak]?`<span class="crumbs"><button id="ov">map</button> › ${fpk?`<button data-id="a:${fak}">${A[fak].k}</button> › <b>${P[fpk].k}</b>`:`<b>${A[fak].k}</b>`}</span>`:"")+`<button id="pt">${showC?"hide":"show"} patterns</button>`;
+ $("#pt").onclick=()=>{showC=!showC;G=null;render()};if($("#ov"))$("#ov").onclick=()=>setFocus(null);
+}
+function play(){step=ALL?T.length:0;apply();const tick=()=>{if(step<T.length){step++;apply();later(tick,Math.min(1000,20000/T.length))}};if(!ALL)later(tick,500)}
+const RK={s:0,a:1,p:2,t:3,d:4,c:4};
+/* a node's family: everything below it and everything above it, so hovering a stage lights its areas, problems and tasks */
+function fam(n,by){const out=new Set([n.id]);for(const dir of[1,-1]){const q=[n];while(q.length){const x=q.pop();x.nb.forEach(id=>{const y=by[id];if(y&&!out.has(id)&&(RK[y.k]-RK[x.k])*dir>0){out.add(id);q.push(y)}})}}return out}
+function hover(svg,N){const by=Object.fromEntries(N.map(n=>[n.id,n]));
+ svg.onmouseover=e=>{const g=e.target.closest(".n");if(!g||!by[g.dataset.id])return;const f=fam(by[g.dataset.id],by);svg.classList.add("hov");
+  svg.querySelectorAll(".n").forEach(x=>x.classList.toggle("hl",f.has(x.dataset.id)));
+  svg.querySelectorAll(".e").forEach(x=>x.classList.toggle("hl",f.has(x.dataset.a)&&f.has(x.dataset.b)))};
+ svg.onmouseout=e=>{if(e.target.closest(".n"))svg.classList.remove("hov")};
+}
+const vd=(a,b)=>{if(a.k!="s")[a,b]=[b,a];const m=(a.x+b.x)/2,f=v=>v.toFixed(1);return b.k=="s"?`M${a.x} ${f(a.y)} L${b.x} ${f(b.y)}`:`M${a.x} ${f(a.y)} C${m} ${f(a.y)} ${m} ${f(b.y)} ${b.x} ${f(b.y)}`};
+const vlabel=n=>n.par?wrap(n.l,G.wr-2).map((l,i)=>`<tspan x="${n.r+7}" dy="${i?15:0}">${esc(l)}</tspan>`).join(""):esc((n.ln?(n.w.length>G.clip?n.w.slice(0,G.clip-1)+"…":n.w):n.l)+(n.cnt?" · "+n.cnt:""));
+const vclass=n=>`n ${n.k}${n.ln?" ln":""}${n.hide?" hide":""}${n.id==focus?" foc":""}${n.id==kb?" kb":""}${n.isLive?" now":""}${n.srv?" srv":""}${n.key?" key":""}${n.up?" up":""}${seen.size&&!seen.has(n.id)?" new":""}`;
+const vpos=n=>`translate(${n.x.toFixed(1)}px,${n.y.toFixed(1)}px)`;
+const node=(n,x,y,extra="",ly=0)=>`<g class="n ${n.k}${n.k=="p"&&n.r>5?" top":""}" data-id="${n.id}" data-need="${n.need}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><circle r="${n.r}"/><circle class="hit" r="${n.k=="t"?n.r+3.5:n.r+8}"/><text y="${n.r+13+ly}">${n.l}</text>${extra}</g>`;
+
+/* ---------- B: fog-of-war world ---------- */
+function world(){
+ const{N,E,W,H}=layout(),r=rng(3);
+ const stars=Array.from({length:160},()=>`<circle class="star" cx="${(r()*1000).toFixed(0)}" cy="${(r()*700).toFixed(0)}" r="${(r()*.9+.2).toFixed(2)}"/>`).join("");
+ if(G.vert)app.innerHTML=`<svg class="vert d${G.depth}" viewBox="0 0 ${W} ${H}">${E.filter(([a,b])=>a.k=="s"||b.k=="s").map(([a,b,i])=>`<path class="e${a.k==b.k?" spine":""}${a.hide||b.hide?" hide":""}" data-a="${a.id}" data-b="${b.id}" data-need="${i}" d="${vd(a,b)}"/>`).join("")}${N.map(n=>`<g class="${vclass(n)}" data-id="${n.id}" data-need="${n.need}" style="transform:${vpos(n)}"><circle r="${n.r}"/><circle class="hit" r="${n.k=="t"?n.r+2.5:n.r+8}"/><text x="${n.k=="s"?-n.r-7:n.r+7}" y="4">${vlabel(n)}</text></g>`).join("")}${Object.keys(S).length?`<text class="cap" x="14" y="56">Stages, top to bottom</text>`:""}</svg>`;
+ else app.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${E.filter(([a,b])=>!a.hide&&!b.hide).map(([a,b,i])=>`<line class="e${a.k=="s"&&b.k=="s"?" spine":""}${a.k=="t"||b.k=="t"?" te":""}" data-a="${a.id}" data-b="${b.id}" data-need="${i}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"/>`).join("")}${N.filter(n=>!n.hide).map(n=>node(n,n.x,n.y,"",n.k=="s"?-2*n.r-19:0)).join("")}${Object.keys(S).length?(G.vert?`<text class="cap" x="14" y="56">Stages, top to bottom</text>`:`<text class="cap" x="${W*.07-8}" y="46">Stages, left to right</text>`):""}</svg>`;
+ hover(app.firstChild,N);if(!G.vert)panzoom(app.firstChild);N.forEach(n=>seen.add(n.id));
+ /* the reveal plays once per load (and on "replay"); coming back to the map shows it as you left it */
+ if(keep){keep=false;apply();const f=N.find(n=>n.id==focus);scrollTo({top:f?f.y*app.firstChild.clientWidth/W-70:0,behavior:"smooth"})}
+ else if(played){apply();scrollTo(0,mapY)}
+ else{played=true;step=T.length;apply()} /* the map shows complete on load */
+}
+
+/* ---------- detail card ---------- */
+function card(id){
+ app.querySelectorAll(".n.sel").forEach(e=>e.classList.remove("sel"));
+ if(!id){cardEl.classList.remove("on");document.body.style.paddingBottom="";return}
+ const k=id[0],v=id.slice(2),it=(t,b,s)=>`<button class="it" data-id="t:${t.id}"><b>${b}</b><br><span class="sub">${s}</span></button>`;
+ const each=f=>T.flatMap(t=>t.d.filter(f).map(d=>[t,d])).sort((a,b)=>(b[1].st||0)-(a[1].st||0));
+ let h="";
+ const notes=ts=>{const n=ts.flatMap(t=>(t.notes||[]).map(w=>`<div class="it"><i>${esc(w)}</i></div>`));return n.length?lab("LEARNED ABOUT THE DOMAIN","dom")+n.join(""):""};
+ const li=(i,b,x)=>`<button class="it" data-id="${i}"><b>${b}</b><br><span class="sub">${x}</span></button>`;
+ if(k=="s")h=lab("STAGE","why")+`<h3>${S[v].k}</h3><p class="sub">${S[v].t}</p><p class="sub">${S[v].src||""}</p>`+Object.keys(A).filter(a=>A[a].s.includes(v)).map(a=>li("a:"+a,A[a].k,A[a].t)).join("");
+ if(k=="a")h=lab("PRODUCT AREA","why")+`<h3>${A[v].k}</h3><p class="sub">${A[v].t}</p>`+Object.keys(P).filter(x=>P[x].a==v).map(x=>li("p:"+x,P[x].k,T.filter(t=>t.p==x).length+" tasks")).join("");
+ if(k=="p")h=lab(P[v].a?A[P[v].a].k.toUpperCase():"WHY","why")+`<h3>${P[v].k}</h3><p class="sub">${P[v].t}</p>`+notes(T.filter(t=>t.p==v))+T.filter(t=>t.p==v).map(t=>it(t,t.what,t.id)).join("");
+ if(k=="d")h=lab("DOMAIN","dom")+`<h3>${D[v]}</h3>`+each(d=>d.dom.includes(v)).map(([t,d])=>it(t,d.w+stTag(d),t.id)).join("");
+ if(k=="c")h=lab("HOW · PATTERN","how")+`<h3>${v}</h3>${C[v]?`<p>${C[v]}</p>`:""}`+each(d=>d.c==v).map(([t,d])=>it(t,d.w,t.id)).join("");
+ if(k=="t"){const t=T.find(x=>x.id==v);h=lab(P[t.p].k.toUpperCase(),"why")+`<h3>${t.what}</h3>${t.why?`<p class="sub">${t.why}</p>`:""}`+notes([t])
+  +[...t.d].sort((a,b)=>(b.key||0)-(a.key||0)).map(d=>`<div class="it"><b>${d.key?"◆ ":""}${d.w}</b>${stTag(d)}${d.c?`<br><span style="color:var(--how)">${d.c}</span>`:""}</div>`).join("")
+  +(V=="A"&&cur==v?"":`<button class="open" data-go="${v}">Open trail</button>`)}
+ cardEl.innerHTML=`<button class="x" data-close>close</button>`+h;cardEl.scrollTop=0;cardEl.classList.add("on");
+ const el=app.querySelector(`[data-id="${id.replace(/"/g,'\\"')}"]`);if(el&&el.classList.contains("n"))el.classList.add("sel");
+ if(innerWidth<900){const hh=cardEl.offsetHeight;document.body.style.paddingBottom=hh+"px";
+  if(el){const r=el.getBoundingClientRect(),room=innerHeight-hh-36;if(r.bottom>room)scrollBy({top:r.bottom-room,behavior:"smooth"})}}
+}
+document.onclick=e=>{const db=e.target.closest("[data-deb]");if(db)return debrief(db.dataset.deb);
+ const co=e.target.closest("[data-copt]");if(co)return answer(co.dataset.copt);if(e.target.closest("[data-cnext]"))return nextStep();if(e.target.closest("[data-cmore]"))return more();
+ if(e.target.closest("[data-cnum]")){const n=$("#cnum");return n&&n.value!==""?answer(n.value):0}
+ const dc=e.target.closest("[data-copy]"),dn=e.target.closest("[data-notes]"),dd=e.target.closest("[data-day]"),tog=(S,k)=>S.has(k)?S.delete(k):S.add(k);
+ if(dc)log("copy",dc.dataset.copy);if(dn)log("notes",dn.dataset.notes);if(dd)log("day",dd.dataset.day);
+ if(dc){navigator.clipboard&&navigator.clipboard.writeText(copyText[dc.dataset.copy]);dc.textContent="copied";return}
+ if(dn){tog(openN,dn.dataset.notes);return today()}
+ if(dd){tog(openD,dd.dataset.day);return today()}
+ if(e.target.closest("[data-today]"))return go("T");if(e.target.closest("[data-map]")){focus=null;return go("B")}const fo=e.target.closest("[data-fo]");if(fo){focus=kb=fo.dataset.fo;return go("B")}const g=e.target.closest("[data-go]"),c=e.target.closest("[data-close]"),n=e.target.closest("[data-id]");
+ if(g)go("A",g.dataset.go);else if(c)card();else if(n){const i=n.dataset.id;if(i[0]=="x"||i[0]=="m")return go("A",G.N.find(z=>z.id==i).par.slice(2));if(i[0]=="t")return go("A",i.slice(2));if(V=="B"&&G&&G.vert&&(i[0]=="a"||i[0]=="p"))kb=i,setFocus(i==focus?(i[0]=="p"?"a:"+P[i.slice(2)].a:null):i);else card(i)}};
+/* Keyboard, narrow layout: up/down move along the visible rows, right or Enter opens, left steps back up, Escape closes. */
+const open=()=>cardEl.classList.contains("on");
+function rows(){return G&&G.vert?G.N.filter(n=>!n.hide&&((n.k=="a"&&G.depth<2)||n.k=="p"||n.ln||n.par||n.of)).sort((a,b)=>a.y-b.y):[]}
+function setKb(id,still){kb=id;app.querySelectorAll(".n.kb").forEach(e=>e.classList.remove("kb"));
+ const el=id&&[...app.querySelectorAll(".n")].find(e=>e.dataset.id==id);if(!el)return;el.classList.add("kb");if(still)return;
+ const r=el.getBoundingClientRect(),bot=innerHeight-(open()&&innerWidth<900?cardEl.offsetHeight:0)-40;
+ if(r.top<70)scrollBy({top:r.top-90,behavior:"smooth"});else if(r.bottom>bot)scrollBy({top:r.bottom-bot+20,behavior:"smooth"})}
+document.onkeydown=e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+ if(V=="A"){if(k=="ArrowLeft"||k=="Escape"){if(from=="B")kb="t:"+cur;go(from)}return}
+ if(V=="T"){const R=[...app.querySelectorAll(".tn")];if(!R.length)return;
+  if(k=="ArrowDown"||k=="ArrowUp"){e.preventDefault();tk=Math.max(0,Math.min(R.length-1,tk+(k=="ArrowDown"?1:-1)));R.forEach((r,i)=>r.classList.toggle("kb",i==tk));R[tk].scrollIntoView({block:"nearest"})}
+  if(k=="Enter"||k=="ArrowRight")R[tk].click();
+  return}
+ if(k=="Escape"){open()?card():setFocus(null);return}
+ if(!G||!G.vert||!/^Arrow|^Enter$/.test(k))return;
+ const R=rows(),i=R.findIndex(n=>n.id==kb),n=R[i];if(!R.length)return;e.preventDefault();
+ if(k=="ArrowDown")return setKb((R[i+1]||R[Math.max(i,0)]).id);
+ if(k=="ArrowUp")return setKb((R[i-1]||R[0]).id);
+ if(!n)return setKb(R[0].id);
+ if(k=="ArrowRight"||k=="Enter"){
+  if(n.k=="t"||n.par)return go("A",(n.par||n.id).slice(2));
+  else if(n.id!=focus){setFocus(n.id);setKb(n.id,1)}
+  else{const N2=rows(),j=N2.findIndex(x=>x.id==kb);if(N2[j+1])setKb(N2[j+1].id)}}
+ if(k=="ArrowLeft"){if(open())return card();
+  if(n.k=="t"||n.par)return setKb("p:"+T.find(t=>"t:"+t.id==(n.par||n.id)).p);
+  const up=n.k=="p"?"a:"+P[n.id.slice(2)].a:null;setFocus(up);setKb(up||n.id,1)}
+};
+/* Focus moves the nodes that are already on screen. The row you acted on stays where it is in the window:
+   the page scrolls in step with the move, with the same timing, and the page height only shrinks once the move is over. */
+let raf=0;
+function setFocus(f){log("focus",f||"overview");const svg=app.firstChild,anchor=kb||f||focus;
+ if(!(G&&G.vert&&svg&&svg.classList.contains("vert"))){focus=f;card();keep=true;G=null;return world()}
+ const was=G.N.find(n=>n.id==anchor),oldH=G.H;focus=f;card();
+ G=null;const{N,W,H}=layout(),by=Object.fromEntries(N.map(n=>[n.id,n])),now=by[anchor];
+ svg.setAttribute("viewBox",`0 0 ${W} ${Math.max(H,oldH)}`);svg.setAttribute("class","vert d"+G.depth);
+ svg.querySelectorAll(".n").forEach(g=>{const n=by[g.dataset.id];if(!n)return;g.setAttribute("class",vclass(n));g.style.transform=vpos(n);g.firstChild.setAttribute("r",n.r);g.lastChild.innerHTML=vlabel(n)});
+ svg.querySelectorAll("path.e").forEach(e=>{const d=vd(by[e.dataset.a],by[e.dataset.b]);e.style.d=`path("${d}")`;e.setAttribute("d",d);e.classList.toggle("hide",!!(by[e.dataset.a].hide||by[e.dataset.b].hide))});
+ hover(svg,N);apply();
+ const dy=was&&now&&!was.hide&&!now.hide?(now.y-was.y)*svg.clientWidth/W:0,y0=scrollY,t0=performance.now(),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ cancelAnimationFrame(raf);
+ (function step(){const k=still?1:Math.min(1,(performance.now()-t0)/300);scrollTo(0,y0+dy*(1-Math.pow(1-k,3)));
+  if(k<1)raf=requestAnimationFrame(step);else svg.setAttribute("viewBox",`0 0 ${W} ${H}`)})();
+}
+function panzoom(svg){const v=svg.viewBox.baseVal;let d;
+ svg.onwheel=e=>{e.preventDefault();const k=e.deltaY>0?1.1:.9,r=svg.getBoundingClientRect(),mx=v.x+(e.clientX-r.left)/r.width*v.width,my=v.y+(e.clientY-r.top)/r.height*v.height;v.x=mx-(mx-v.x)*k;v.y=my-(my-v.y)*k;v.width*=k;v.height*=k};
+ svg.onpointerdown=e=>d=[e.clientX,e.clientY];window.onpointerup=()=>d=0;
+ svg.onpointermove=e=>{if(!d)return;const r=svg.getBoundingClientRect();v.x-=(e.clientX-d[0])/r.width*v.width;v.y-=(e.clientY-d[1])/r.height*v.height;d=[e.clientX,e.clientY]};
+}
+/* read trail-data.json from panel.py and re-read it every 5 s */
+let last="";
+async function load(){try{const t=await(await fetch("trail-data.json",{cache:"no-store"})).text();if(t==last)return;const j=JSON.parse(t),done=played&&step>=T.length;last=t;({P,T}=j);if(done)step=T.length;else played=false;
+  /* when the live task changes or logs something new, open its branch and skip the time-lapse */
+  const L=T.find(x=>x.live),sig=L?L.id+"|"+L.d.length+"|"+(L.notes||[]).length:"";if(sig&&sig!=liveSig){focus="p:"+L.p;kb="t:"+L.id;keep=played=true;step=T.length}liveSig=sig;S=j.S||{};C=j.C||{};K=j.K||[];A=j.A||{};D=j.D||{};showC=!Object.keys(A).length;G=null;if(!T.find(x=>x.id==cur))cur=(T[T.length-1]||{}).id;document.body.classList.toggle("ask",!!j.ask);render()}catch(e){console.error(e)}}
+/* When the config sets panel.usage_log, the server appends what you do here to that file. Test runs are not sent. */
+function log(ev,what){if(/HeadlessChrome/.test(navigator.userAgent)||location.protocol=="file:")return;try{fetch("/log",{method:"POST",body:JSON.stringify({ev,what:what||""}),keepalive:true}).catch(()=>{})}catch(e){}}
+/* ---------- the companion ----------
+   A small box in the corner. It sends the question and a line about what is on screen to the local server, which runs a
+   read-only Claude Code conversation (one a day) and streams the answer back. Today's exchange is kept in this browser. */
+function askCtx(){
+ const t=T.find(x=>x.id==cur),r=rd,parts=["View: "+NAMES[V]];
+ if(V=="A"&&t)parts.push(`Open task: ${t.id}. ${t.what}. Why: ${t.why}.`);
+ if(V=="T"&&r&&r.qs.length){const i=r.done?r.qs.length-1:(r.res[r.i]?r.i:r.i-1),x=r.qs[i],z=r.res[i];
+  if(x&&z){const say=v=>x.type=="number"?v:x.type=="line"?(x.code[v]||"").trim():x.options[v];
+   parts.push(`Last quiz question (task ${x.task}): ${x.context} ${x.q} The reader answered "${say(z.v)}", which was ${z.right?"right":"wrong"}. Right answer: "${say(x.answer)}". ${x.why}`)}}
+ return parts.join("\n")}
+const askDay=()=>{const s=store("trailAsk");return s&&s.day==isoDay()?s:{day:isoDay(),m:[]}};
+function askDraw(live){const s=askDay(),m=$("#askm");if(!m)return;
+ m.innerHTML=(s.m.length?"":`<div class="st">Ask about a task, a question you just answered, or the code. It can read the journals and the repos, and it cannot change anything.</div>`)
+  +s.m.map((x,i)=>`<div class="q">${esc(x.q)}</div><div class="a">${md(x.a||"")}</div>${i==s.m.length-1&&live?`<div class="st">${esc(live)}</div>`:""}`).join("");
+ m.scrollTop=m.scrollHeight}
+let asking=false;
+async function ask(q,model){if(asking||!q.trim())return;asking=true;const s=askDay(),e={q:q.trim(),a:"",model:model||"sonnet"};s.m.push(e);store("trailAsk",s);askDraw("thinking");log("ask",e.model);
+ try{const r=await fetch("/ask",{method:"POST",body:JSON.stringify({q:e.q,ctx:askCtx(),model:e.model})});
+  if(!r.ok){e.a=r.status==409?"Still answering the previous question.":"Asking is not available. Is panel.py running with ask enabled?"}
+  else{const rdr=r.body.getReader(),dec=new TextDecoder();let raw="";
+   for(;;){const{done,value}=await rdr.read();if(done)break;raw+=dec.decode(value,{stream:true});
+    const notes=raw.match(/\u0001[^\n]*/g);e.a=raw.replace(/\u0001[^\n]*(\n|$)/g,"");store("trailAsk",s);askDraw(notes?notes[notes.length-1].slice(1):"thinking")}}
+ }catch(err){e.a=e.a||"The connection dropped before an answer came back."}
+ e.a=e.a.trim();asking=false;store("trailAsk",s);askDraw()}
+document.body.insertAdjacentHTML("beforeend",`<button id="askb">chat</button><div id="askp"><div id="askm"></div><div id="askf"><textarea placeholder="Ask anything, Enter to send"></textarea></div></div>`);
+$("#askb").onclick=()=>{const p=$("#askp");p.classList.toggle("on");if(p.classList.contains("on")){askDraw();$("#askf textarea").focus();log("ask open")}};
+$("#askf textarea").onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();const v=e.target.value;e.target.value="";ask(v)}if(e.key=="Escape")$("#askp").classList.remove("on")};
+document.addEventListener("visibilitychange",()=>log(document.hidden?"hidden":"visible"));
+render();load();setInterval(load,5000);log("open",NAMES[V]);
+if(q.get("then"))setTimeout(()=>setFocus(q.get("then")),1500);if(q.get("keys"))q.get("keys").split(",").forEach((k,i)=>setTimeout(()=>document.onkeydown({key:k,target:document.body,preventDefault(){}}),1500+i*700));if(q.get("solve"))q.get("solve").split(",").forEach((v,i)=>{setTimeout(()=>answer(v),1500+i*600);if(q.get("next")!="0"||i<q.get("solve").split(",").length-1)setTimeout(nextStep,1800+i*600)});if(q.get("deb"))setTimeout(()=>{const b=$("[data-deb]");if(b)debrief(b.dataset.deb)},1500);if(q.get("card"))setTimeout(()=>card(q.get("card")),2500); /* test hook: focus a node after load, through the animated path */
+onresize=()=>{if(G&&G.vert!=VERT()){G=null;render()}};
+</script>
