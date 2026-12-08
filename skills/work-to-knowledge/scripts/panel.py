@@ -51,7 +51,7 @@ def concepts(store):
 def journal(f, cs):
     lines = f.read_text(encoding='utf-8').splitlines()
     tid = field(lines, 'Task ID') or f.stem
-    decisions, notes, days = [], [], []
+    decisions, notes, days, pcs = [], [], [], []
     for l in lines:
         m = EVENT.match(l)
         if not m:
@@ -68,10 +68,12 @@ def journal(f, cs):
             decisions.append({'w': text, 'c': linked[0] if linked else None, 'dom': [], 'key': kind == 'key decision'})
         elif kind == 'learned':
             notes.append((text, src))
+        elif kind == 'concept':
+            pcs += [c for c in linked if c not in pcs]
     day = max(days) if days else datetime.date.fromtimestamp(f.stat().st_mtime).isoformat()
     return {'id': tid, 'n': tid, 'date': day, 'p': field(lines, 'Topic') or 'unsorted',
             'what': next((l[2:].strip() for l in lines if l.startswith('# ')), tid), 'why': field(lines, 'Why') or '',
-            'live': (field(lines, 'Status') or '').lower() not in DONE, 'd': decisions, 'file': f.name,
+            'live': (field(lines, 'Status') or '').lower() not in DONE, 'd': decisions, 'pc': pcs, 'file': f.name,
             'notes': [w for w, _ in notes], 'retired': [],
             'nm': [{'ref': f'{tid}#{i + 1}', 'src': s, 'status': 'reported'} for i, (_, s) in enumerate(notes)]}
 
@@ -120,7 +122,7 @@ def build(cfg):
             continue
         if case_ok(c) and c.get('task') in ids:
             K.append({'date': next(t['date'] for t in T if t['id'] == c['task']), **c})
-    used = {d['c'] for t in T for d in t['d'] if d['c']}
+    used = {d['c'] for t in T for d in t['d'] if d['c']} | {c for t in T for c in t['pc']}
     return {'T': T, 'P': P, 'S': tax.get('S', {}), 'A': tax.get('A', {}), 'D': {}, 'K': K,
             'C': {title: d for title, d in cs.values() if d and title in used}, 'ask': cfg['ask'] is not None}
 

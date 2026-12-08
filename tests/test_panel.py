@@ -25,6 +25,7 @@ Next: none
 - e1 | 2026-01-05T10:00:00Z | key decision: Show annual price first ([Default effect](../concepts/default-effect.md))
 - e2 | 2026-01-06T09:00:00Z | learned: Most visitors arrive on mobile | [analytics export](https://example.com/report)
 - e3 | 2026-01-06T11:00:00Z | evidence: test reached its sample size
+- e4 | 2026-01-06T12:00:00Z | concept: visitors kept the preselected plan ([Default effect](../concepts/default-effect.md))
 """
 
 
@@ -56,6 +57,7 @@ class PanelTests(unittest.TestCase):
         self.assertEqual((t['id'], t['what'], t['p'], t['date'], t['live']), ('pricing-test', 'Pricing page test', 'conversion', '2026-01-06', False))
         self.assertEqual(t['d'], [{'w': 'Show annual price first', 'c': 'Default effect', 'dom': [], 'key': True}])
         self.assertEqual(t['notes'], ['Most visitors arrive on mobile'])
+        self.assertEqual(t['pc'], ['Default effect'])
         self.assertEqual(t['nm'][0]['src'], 'https://example.com/report')
         self.assertEqual(t['deb'], 'abc.md')
         self.assertEqual(d['C'], {'Default effect': 'People tend to keep the preselected option.'})

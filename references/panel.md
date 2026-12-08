@@ -1,6 +1,6 @@
 # Learning panel
 
-An optional local web page that shows the store. It has three views. Today has a short daily quiz and the tasks in progress and done, grouped by day. The map places tasks under their topics. The trail shows one task: why it exists, what was learned, each decision with its concept, and the debrief. The panel only reads the store. It never writes notes or changes the recording rules in [workflow](workflow.md).
+An optional local web page that shows the store. It has three views. Today has a short daily quiz and the tasks in progress and done, grouped by day. The map runs left to right from product areas to their topics to the patterns the work used, with the stages across the top; bar heights and band widths count tasks, and hovering or clicking anything lights what it touches. A narrow window shows the map as a column instead. The trail shows one task: why it exists, what was learned, each decision with its concept, and the debrief. ⌘K (Ctrl+K elsewhere), or the search button, finds patterns by name or definition and tasks by name, and the map's pattern column filters as you type. The panel only reads the store. It never writes notes or changes the recording rules in [workflow](workflow.md).
 
 Start it only when the user asks. It is a long-running process, so it is not part of the recording loop.
 
@@ -24,7 +24,7 @@ ssh -N -L 8765:localhost:8765 HOST
 
 Everything comes from the store named in CONFIG. A missing folder shows as empty.
 
-- `journals/*.md`: one task each. The panel uses the title, `Task ID`, `Status` (anything other than done, closed, complete, completed, abandoned or cancelled counts as in progress), and two optional lines. `Topic:` places the task on the map, and `Why:` is the reason the task exists. Events typed `decision` or `key decision` become the trail's decisions. A link into `concepts/` inside a decision names its concept. Events typed `learned` are facts learned about the domain, with the source after a final `|`. The date of the last event decides which day a task appears under.
+- `journals/*.md`: one task each. The panel uses the title, `Task ID`, `Status` (anything other than done, closed, complete, completed, abandoned or cancelled counts as in progress), and two optional lines. `Topic:` places the task on the map, and `Why:` is the reason the task exists. Events typed `decision` or `key decision` become the trail's decisions. A link into `concepts/` inside a decision names its concept. Events typed `learned` are facts learned about the domain, with the source after a final `|`. Events typed `concept` link a concept that the task used without tying it to one decision, such as a debrief's list of concepts; the map and the pattern card count them with the decisions' concepts. The date of the last event decides which day a task appears under.
 - `debriefs/*.md`: matched to a journal by the link on its `Journal:` line.
 - `concepts/*.md`: the first sentence of the definition shows beside each decision that links the concept, and feeds the quiz's concept questions.
 - `cases/*.json`: optional practice cases for the daily quiz, described in [templates](../assets/templates.md).
