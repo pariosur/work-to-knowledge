@@ -4,7 +4,7 @@
 <title>Learning panel</title>
 <!--
 Work to Knowledge learning panel. Served by scripts/panel.py, which reads the configured store.
-Views: ?variant=T today, B map, A one task as a trail (&task=ID).
+Views: ?variant=T today, B map, A one task as a trail (&task=ID). ⌘K searches patterns and tasks.
 -->
 <style>
 :root{--why:var(--ink);--what:var(--ink);--how:#8e8e8e;--dom:var(--ink);--ink:#dcddde;--line:#3f3f3f;--mut:#8e8e8e;--acc:#a68af9;--paper:#1e1e1e}
@@ -91,6 +91,30 @@ svg.vert{height:auto}
 .arc{stroke-width:.7}
 .lines{padding-bottom:120px}.lines svg{height:auto;min-width:900px}
 .legend{max-width:900px;margin:0 auto;padding:0 16px}
+
+/* B, wide window: the flow */
+.flow{position:relative;height:100vh;overflow:hidden}
+.flow svg.fl{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.fb,.fx{fill:none;stroke:var(--ink);transition:stroke-opacity .2s}.fb{stroke-opacity:.06}.fx{stroke-opacity:.045}
+.flow.hov .fb,.flow.hov .fx{stroke-opacity:.03}.flow.hov .fb.on,.flow.hov .fx.on{stroke:var(--acc);stroke-opacity:.5}
+.fn{position:absolute;white-space:nowrap;opacity:var(--o,1);transition:opacity .2s}.flow.hov .fn:not(.on){opacity:.22}
+.fn.bar{width:8px;background:var(--ink)}.fn.bar.p{background:#b8b9ba}.fn.bar.lv{background:var(--acc)}
+.fa{font-size:16px;font-variant:small-caps;letter-spacing:.05em;text-align:right}.fp{font-size:13px;font-style:italic;text-shadow:0 0 4px var(--paper),0 0 4px var(--paper)}
+.fn .k{font-size:11px;font-style:normal;color:var(--mut);margin-left:4px}.fn .lv{font-size:11px;color:var(--acc);margin-left:4px}.fn:hover,.flow.hov .fn.on.fp,.flow.hov .fn.on.fa{color:var(--ink)}.fn.fp:hover,.fn.fa:hover{color:var(--acc)}
+.stg{position:absolute;left:0;right:0;top:46px;display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;align-items:baseline;font-size:13px;color:var(--mut);padding:0 18px}
+.stg button{font-variant:small-caps;letter-spacing:.05em;color:#b8b9ba;transition:opacity .2s}.stg button:hover{color:var(--acc)}.flow.hov .stg button:not(.on){opacity:.3}.stg i{margin-left:14px}
+.pl{position:absolute;right:24px;top:90px;bottom:18px;display:flex;flex-direction:column;border-left:1px solid var(--line);padding-left:16px}
+.flow.carded .pl{right:300px}
+.pl .lab{display:flex;justify-content:space-between}.pl .lab span{font-variant:normal;letter-spacing:0;font-style:italic;font-size:12px}
+#pf{font:inherit;font-size:14px;background:none;color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:4px 0;outline:0;margin-top:6px}#pf:focus{border-color:var(--acc)}
+.pll{overflow:auto;flex:1;margin-top:8px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.pr{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:3px 6px 3px 0;font-size:13.5px;transition:opacity .2s}.pr span{color:var(--mut);font-size:12px}.pr:hover{color:var(--acc)}
+.flow.hov .pr:not(.on){opacity:.3}.flow.hov .pr.on{color:var(--acc)}
+#pal{position:fixed;inset:0;background:#000a;z-index:20;display:none}#pal.on{display:block}
+#palb{position:absolute;left:50%;top:14vh;transform:translateX(-50%);width:min(580px,calc(100vw - 24px));background:var(--paper);border:1px solid var(--line);box-shadow:0 12px 40px #000c}
+#pali{font:inherit;font-size:17px;width:100%;background:none;color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:12px 16px;outline:0}
+#palr{max-height:56vh;overflow:auto}.pi{display:block;width:100%;text-align:left;padding:8px 16px;font-size:15px}.pi.kb,.pi:hover{background:#2b2838}
+.pi .sub{display:block;font-size:12.5px;line-height:1.4}.pi .k{float:right;font-size:12px;font-style:italic;color:var(--mut);margin-left:10px}
 
 #card{position:fixed;right:18px;top:40px;width:250px;max-width:calc(100vw - 36px);max-height:78vh;overflow:auto;background:var(--paper);border-left:1px solid var(--line);padding:0 0 0 14px;z-index:5;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .25s,transform .32s cubic-bezier(.4,0,.2,1)}
 #card.on{opacity:1;pointer-events:auto;transform:none}
@@ -223,7 +247,7 @@ function today(){
   return`<h2><button ${key=="live"?"":`data-day="${key}"`}>${h}</button><span>${ts.length} task${ts.length==1?"":"s"}${n?`, ${n} learned`:""}${open?` · <button data-copy="${key}">copy</button>`:""}</span></h2>`
    +(open?groups(ts).map(([a,x])=>`<div class="tg">${a}</div>`+x.map(row).join("")).join(""):"")};
  app.innerHTML=`<div class="today">${roundHTML()}${live.length?sec("live","In progress",live,true):""}${days.map(d=>sec(d.d,day(d.d),d.ts,openD.has(d.d))).join("")||(live.length?"":`<p class="sub">No tasks yet.</p>`)}</div>`;
- hud.innerHTML=`<b>today</b><button data-map>map</button>`;
+ hud.innerHTML=`<b>today</b><button data-map>map</button><button data-search>search ⌘K</button>`;
  const num=$("#cnum");if(num)num.onkeydown=e=>{if(e.key=="Enter"&&num.value!=="")answer(num.value)};
  const R=app.querySelectorAll(".tn");tk=Math.min(tk,Math.max(0,R.length-1));if(R[tk])R[tk].classList.add("kb");
 }
@@ -330,6 +354,7 @@ const node=(n,x,y,extra="",ly=0)=>`<g class="n ${n.k}${n.k=="p"&&n.r>5?" top":""
 
 /* ---------- B: fog-of-war world ---------- */
 function world(){
+ if(!VERT())return flow();
  const{N,E,W,H}=layout(),r=rng(3);
  const stars=Array.from({length:160},()=>`<circle class="star" cx="${(r()*1000).toFixed(0)}" cy="${(r()*700).toFixed(0)}" r="${(r()*.9+.2).toFixed(2)}"/>`).join("");
  if(G.vert)app.innerHTML=`<svg class="vert d${G.depth}" viewBox="0 0 ${W} ${H}">${E.filter(([a,b])=>a.k=="s"||b.k=="s").map(([a,b,i])=>`<path class="e${a.k==b.k?" spine":""}${a.hide||b.hide?" hide":""}" data-a="${a.id}" data-b="${b.id}" data-need="${i}" d="${vd(a,b)}"/>`).join("")}${N.map(n=>`<g class="${vclass(n)}" data-id="${n.id}" data-need="${n.need}" style="transform:${vpos(n)}"><circle r="${n.r}"/><circle class="hit" r="${n.k=="t"?n.r+2.5:n.r+8}"/><text x="${n.k=="s"?-n.r-7:n.r+7}" y="4">${vlabel(n)}</text></g>`).join("")}${Object.keys(S).length?`<text class="cap" x="14" y="56">Stages, top to bottom</text>`:""}</svg>`;
@@ -341,9 +366,89 @@ function world(){
  else{played=true;step=T.length;apply()} /* the map shows complete on load */
 }
 
+/* ---------- B, wide window: the flow ----------
+   Stages across the top, then product areas, their topics, and the patterns the work used, left to right, sized to the window.
+   Bar heights and band widths count tasks. The pattern column scrolls and filters. Hover or click anything to light what it touches. */
+let hot=null,sel=null,pq="",FL=null,brf=0;
+const escA=s=>esc(s).replace(/"/g,"&quot;");
+function patList(){const M={};
+ T.forEach(t=>new Set([...t.d.map(d=>d.c).filter(Boolean),...(t.pc||[])]).forEach(c=>{const m=M[c]??={n:c,ts:[],by:{}};m.ts.push(t.id);m.by[t.p]=(m.by[t.p]||0)+1}));
+ return Object.values(M).sort((a,b)=>b.ts.length-a.ts.length||(a.n<b.n?-1:1))}
+function flow(){
+ const W=innerWidth,H=innerHeight,Y0=100,Y1=H-26,XA=Math.round(W*.2),XT=Math.round(W*.42),PL=Math.round(W*.68),cnt={},live={},last={};
+ T.forEach(t=>{cnt[t.p]=(cnt[t.p]||0)+1;if(t.live)live[t.p]=(live[t.p]||0)+1;if(!last[t.p]||t.date>last[t.p])last[t.p]=t.date});
+ const tops=a=>Object.keys(P).filter(p=>cnt[p]&&(a?P[p].a==a:!(P[p].a&&A[P[p].a]))).sort((x,y)=>cnt[y]-cnt[x]);
+ const areas=[...Object.keys(A).map(a=>({id:a,ts:tops(a)})),{id:null,ts:tops(null)}].filter(a=>a.ts.length).map(a=>({...a,n:a.ts.reduce((s,p)=>s+cnt[p],0)})).sort((x,y)=>y.n-x.n);
+ const nt=areas.reduce((n,a)=>n+a.ts.length,0),GI=4,GA=14,k=Math.max(.4,(Y1-Y0-GI*(nt-areas.length)-GA*(areas.length-1))/Math.max(1,T.length));
+ const pos={},now=Date.now(),fresh=p=>{const d=(now-new Date(last[p]+"T12:00"))/864e5;return d<=7?1:d<=21?.75:.5};
+ let y=Y0;areas.forEach(a=>{a.y=y;a.ts.forEach(p=>{const h=Math.max(5,cnt[p]*k);pos[p]={y,h};y+=h+GI});y-=GI;a.h=y-a.y;y+=GA});
+ const pl=patList();FL={pos,XT,pl,by:Object.fromEntries(pl.map(m=>["c:"+m.n,m]))};
+ const f1=v=>v.toFixed(1),curve=(x1,y1,x2,y2)=>{const m=(x1+x2)/2;return`M${x1} ${f1(y1)} C${m} ${f1(y1)} ${m} ${f1(y2)} ${x2} ${f1(y2)}`};
+ let bands="",nodes="";
+ areas.forEach(a=>{const sum=a.ts.reduce((s,p)=>s+pos[p].h,0),ay=a.y+(a.h-sum)/2,an=a.id?"a:"+a.id:null;let off=ay;
+  if(an)nodes+=`<button class="fn bar" aria-label="${escA(A[a.id].k)}" data-n="${an}" data-id="${an}" style="left:${XA}px;top:${f1(ay)}px;height:${f1(sum)}px"></button>`
+   +`<button class="fn fa" data-n="${an}" data-id="${an}" style="right:${W-XA+12}px;top:${f1(ay+sum/2-12)}px">${esc(A[a.id].k)}<span class="k">${a.n}</span></button>`;
+  a.ts.forEach(p=>{const q=pos[p];if(an)bands+=`<path class="fb" data-a="${an}" data-b="p:${escA(p)}" stroke-width="${f1(Math.max(1,q.h-2))}" d="${curve(XA+8,off+q.h/2,XT,q.y+q.h/2)}"/>`;off+=q.h})});
+ let prev=-99;Object.keys(pos).sort((x,y)=>pos[x].y-pos[y].y).forEach(p=>{const q=pos[p],pn="p:"+escA(p),ly=Math.max(q.y+q.h/2-10,prev+17);prev=ly;
+  nodes+=`<button class="fn bar p${live[p]?" lv":""}" aria-label="${escA(P[p].k)}" data-n="${pn}" data-id="${pn}" style="left:${XT}px;top:${f1(q.y)}px;height:${f1(q.h)}px;--o:${fresh(p)}"></button>`
+   +`<button class="fn fp" data-n="${pn}" data-id="${pn}" style="left:${XT+16}px;top:${f1(ly)}px">${esc(P[p].k)}<span class="k">${cnt[p]}</span>${live[p]?`<span class="lv">${live[p]} live</span>`:""}</button>`});
+ const st=Object.keys(S),chain=st.filter(s=>S[s].chain!==false),off=st.filter(s=>S[s].chain===false),sb=s=>`<button data-n="s:${escA(s)}" data-id="s:${escA(s)}">${esc(S[s].k)}</button>`;
+ const stg=st.length?`<div class="stg">${chain.map(sb).join("<span>→</span>")}${off.length?`<i>off the chain:</i>${off.map(sb).join("")}`:""}</div>`:"";
+ const typing=document.activeElement&&document.activeElement.id=="pf";
+ app.innerHTML=`<div class="flow">${stg}<svg class="fl" aria-hidden="true"><g>${bands}</g><g id="fx"></g></svg>${nodes}<aside class="pl" style="left:${PL}px"><div class="lab">patterns<span>${pl.length} · tasks using each</span></div><input id="pf" placeholder="Search patterns   ⌘K" aria-label="Search patterns" value="${escA(pq)}"><div class="pll"></div></aside></div>`;
+ hud.innerHTML=`<button data-today>today</button><b style="margin-left:10px">map</b><button data-search>search ⌘K</button>`;
+ scrollTo(0,0);const fl=app.firstChild,pf=$("#pf");
+ fl.onmouseover=e=>{const n=e.target.closest("[data-n]");hot=n?n.dataset.n:sel;lit()};fl.onmouseleave=()=>{hot=sel;lit()};
+ fl.addEventListener("click",e=>{const n=e.target.closest("[data-n]");if(n){sel=hot=n.dataset.n;lit()}},true);
+ pf.oninput=()=>{pq=pf.value.trim().toLowerCase();plDraw()};if(typing){pf.focus();pf.setSelectionRange(pf.value.length,pf.value.length)}
+ $(".pll").onscroll=()=>{cancelAnimationFrame(brf);brf=requestAnimationFrame(fbands)};
+ hot=sel;plDraw();if(sel)card(sel);
+}
+function plDraw(){const l=$(".pll");if(!l)return;
+ const m=FL.pl.filter(x=>!pq||x.n.toLowerCase().includes(pq)||(C[x.n]||"").toLowerCase().includes(pq));
+ l.innerHTML=m.map(x=>`<button class="pr" data-n="c:${escA(x.n)}" data-id="c:${escA(x.n)}">${esc(x.n)}<span>${x.ts.length}</span></button>`).join("")||`<p class="sub">No pattern matches.</p>`;fbands()}
+/* topic to pattern bands, drawn only to the rows in view, so they follow the list as it scrolls */
+function fbands(){const g=$("#fx"),l=$(".pll");if(!g||!l)return;const lr=l.getBoundingClientRect(),x1=FL.XT+8,x2=lr.left-20,out=[];
+ l.querySelectorAll(".pr").forEach(r=>{const b=r.getBoundingClientRect(),m=FL.by[r.dataset.n];if(!m||b.bottom<lr.top||b.top>lr.bottom)return;const y2=b.top+b.height/2;
+  Object.entries(m.by).forEach(([p,c])=>{const q=FL.pos[p];if(!q)return;const y1=q.y+q.h/2,mx=(x1+x2)/2;
+   out.push(`<path class="fx" data-a="p:${escA(p)}" data-b="${escA(r.dataset.n)}" stroke-width="${Math.min(4,.5+c*.5).toFixed(1)}" d="M${x1} ${y1.toFixed(1)} C${mx} ${y1.toFixed(1)} ${mx} ${y2.toFixed(1)} ${x2} ${y2.toFixed(1)}"/>`)})});
+ g.innerHTML=out.join("");lit()}
+/* what a node touches: an area's stages, topics and their patterns; a topic's area and patterns; a pattern's topics and their areas */
+function famF(id){const s=new Set();if(!id||!FL)return s;const k=id[0],v=id.slice(2);s.add(id);
+ const up=p=>{s.add("p:"+p);const a=P[p]&&P[p].a;if(a&&A[a]){s.add("a:"+a);(A[a].s||[]).forEach(x=>s.add("s:"+x))}},pats=p=>FL.pl.forEach(m=>{if(m.by[p])s.add("c:"+m.n)});
+ const under=a=>Object.keys(P).filter(p=>P[p].a==a).forEach(p=>{s.add("p:"+p);pats(p)});
+ if(k=="p"){up(v);pats(v)}
+ if(k=="a"&&A[v]){(A[v].s||[]).forEach(x=>s.add("s:"+x));under(v)}
+ if(k=="s")Object.keys(A).filter(a=>(A[a].s||[]).includes(v)).forEach(a=>{s.add("a:"+a);under(a)});
+ if(k=="c"&&FL.by[id])Object.keys(FL.by[id].by).forEach(up);
+ return s}
+function lit(){const f=app.querySelector(".flow");if(!f)return;const s=famF(hot);f.classList.toggle("hov",!!hot);
+ f.querySelectorAll("[data-n]").forEach(e=>e.classList.toggle("on",s.has(e.dataset.n)));
+ f.querySelectorAll("path[data-a]").forEach(e=>e.classList.toggle("on",s.has(e.dataset.a)&&s.has(e.dataset.b)))}
+
+/* ---------- search: ⌘K, or the search button, finds patterns by name or definition, and tasks by name ---------- */
+let pk=0,PR=[];
+function palette(){if(!$("#pal"))document.body.insertAdjacentHTML("beforeend",`<div id="pal"><div id="palb" role="dialog" aria-label="Search"><input id="pali" placeholder="Search patterns and tasks" aria-label="Search patterns and tasks" autocomplete="off"><div id="palr"></div></div></div>`);
+ const i=$("#pali");$("#pal").classList.add("on");i.value="";pk=0;palDraw();i.focus();log("search open");
+ i.oninput=()=>{pk=0;palDraw()};
+ i.onkeydown=e=>{if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();pk=Math.max(0,Math.min(PR.length-1,pk+(e.key=="ArrowDown"?1:-1)));palDraw()}
+  if(e.key=="Enter"){e.preventDefault();palPick(pk)}if(e.key=="Escape"){e.preventDefault();palClose()}}}
+function palDraw(){const v=$("#pali").value.trim().toLowerCase(),has=x=>String(x||"").toLowerCase().includes(v);
+ const cs=patList().filter(m=>!v||has(m.n)||has(C[m.n])).sort((x,y)=>v?(has(y.n)-has(x.n)):0).slice(0,v?40:12).map(m=>({id:"c:"+m.n,b:m.n,s:C[m.n]||"",k:`pattern · ${m.ts.length} task${m.ts.length==1?"":"s"}`}));
+ const ts=v?T.filter(t=>has(t.what)||has(t.id)).slice(-15).reverse().map(t=>({id:"t:"+t.id,b:t.what,s:P[t.p]?P[t.p].k:"",k:"task"})):[];
+ PR=[...cs,...ts];pk=Math.min(pk,Math.max(0,PR.length-1));
+ $("#palr").innerHTML=PR.map((r,j)=>`<button class="pi${j==pk?" kb":""}" data-pi="${j}"><span class="k">${r.k}</span><b>${esc(r.b)}</b>${r.s?`<span class="sub">${esc(r.s.length>130?r.s.slice(0,129)+"…":r.s)}</span>`:""}</button>`).join("")||`<p class="sub" style="padding:8px 16px">Nothing matches.</p>`;
+ const kb=$("#palr .kb");if(kb)kb.scrollIntoView({block:"nearest"})}
+function palClose(){const p=$("#pal");if(p)p.classList.remove("on")}
+function palPick(j){const r=PR[j];palClose();if(!r)return;log("search pick",r.id);
+ if(r.id[0]=="t")return go("A",r.id.slice(2));
+ pq="";if(V!="B"){focus=null;go("B")}else render();sel=hot=r.id;lit();card(r.id);
+ const row=[...document.querySelectorAll(".pr")].find(e=>e.dataset.n==r.id);if(row)row.scrollIntoView({block:"center"})}
+
 /* ---------- detail card ---------- */
 function card(id){
  app.querySelectorAll(".n.sel").forEach(e=>e.classList.remove("sel"));
+ const fl=app.querySelector(".flow");if(fl){fl.classList.toggle("carded",!!id);cancelAnimationFrame(brf);brf=requestAnimationFrame(fbands)}
  if(!id){cardEl.classList.remove("on");document.body.style.paddingBottom="";return}
  const k=id[0],v=id.slice(2),it=(t,b,s)=>`<button class="it" data-id="t:${t.id}"><b>${b}</b><br><span class="sub">${s}</span></button>`;
  const each=f=>T.flatMap(t=>t.d.filter(f).map(d=>[t,d])).sort((a,b)=>(b[1].st||0)-(a[1].st||0));
@@ -354,7 +459,9 @@ function card(id){
  if(k=="a")h=lab("PRODUCT AREA","why")+`<h3>${A[v].k}</h3><p class="sub">${A[v].t}</p>`+Object.keys(P).filter(x=>P[x].a==v).map(x=>li("p:"+x,P[x].k,T.filter(t=>t.p==x).length+" tasks")).join("");
  if(k=="p")h=lab(P[v].a?A[P[v].a].k.toUpperCase():"WHY","why")+`<h3>${P[v].k}</h3><p class="sub">${P[v].t}</p>`+notes(T.filter(t=>t.p==v))+T.filter(t=>t.p==v).map(t=>it(t,t.what,t.id)).join("");
  if(k=="d")h=lab("DOMAIN","dom")+`<h3>${D[v]}</h3>`+each(d=>d.dom.includes(v)).map(([t,d])=>it(t,d.w+stTag(d),t.id)).join("");
- if(k=="c")h=lab("HOW · PATTERN","how")+`<h3>${v}</h3>${C[v]?`<p>${C[v]}</p>`:""}`+each(d=>d.c==v).map(([t,d])=>it(t,d.w,t.id)).join("");
+ if(k=="c"){const dec=each(d=>d.c==v),tk=T.filter(t=>(t.pc||[]).includes(v)&&!t.d.some(d=>d.c==v)).reverse();
+  h=lab("HOW · PATTERN","how")+`<h3>${esc(v)}</h3>${C[v]?`<p>${esc(C[v])}</p>`:""}`+(dec.length?lab("DECISIONS THAT USED IT","how")+dec.map(([t,d])=>it(t,esc(d.w),esc(t.what))).join(""):"")
+   +(tk.length?lab("ALSO IN THESE TASKS","how")+tk.map(t=>it(t,esc(t.what),P[t.p]?esc(P[t.p].k):"")).join(""):"")}
  if(k=="t"){const t=T.find(x=>x.id==v);h=lab(P[t.p].k.toUpperCase(),"why")+`<h3>${t.what}</h3>${t.why?`<p class="sub">${t.why}</p>`:""}`+notes([t])
   +[...t.d].sort((a,b)=>(b.key||0)-(a.key||0)).map(d=>`<div class="it"><b>${d.key?"◆ ":""}${d.w}</b>${stTag(d)}${d.c?`<br><span style="color:var(--how)">${d.c}</span>`:""}</div>`).join("")
   +(V=="A"&&cur==v?"":`<button class="open" data-go="${v}">Open trail</button>`)}
@@ -363,7 +470,8 @@ function card(id){
  if(innerWidth<900){const hh=cardEl.offsetHeight;document.body.style.paddingBottom=hh+"px";
   if(el){const r=el.getBoundingClientRect(),room=innerHeight-hh-36;if(r.bottom>room)scrollBy({top:r.bottom-room,behavior:"smooth"})}}
 }
-document.onclick=e=>{const db=e.target.closest("[data-deb]");if(db)return debrief(db.dataset.deb);
+document.onclick=e=>{const pi=e.target.closest("[data-pi]");if(pi)return palPick(+pi.dataset.pi);if(e.target.id=="pal")return palClose();if(e.target.closest("[data-search]"))return palette();
+ const db=e.target.closest("[data-deb]");if(db)return debrief(db.dataset.deb);
  const co=e.target.closest("[data-copt]");if(co)return answer(co.dataset.copt);if(e.target.closest("[data-cnext]"))return nextStep();if(e.target.closest("[data-cmore]"))return more();
  if(e.target.closest("[data-cnum]")){const n=$("#cnum");return n&&n.value!==""?answer(n.value):0}
  const dc=e.target.closest("[data-copy]"),dn=e.target.closest("[data-notes]"),dd=e.target.closest("[data-day]"),tog=(S,k)=>S.has(k)?S.delete(k):S.add(k);
@@ -372,7 +480,7 @@ document.onclick=e=>{const db=e.target.closest("[data-deb]");if(db)return debrie
  if(dn){tog(openN,dn.dataset.notes);return today()}
  if(dd){tog(openD,dd.dataset.day);return today()}
  if(e.target.closest("[data-today]"))return go("T");if(e.target.closest("[data-map]")){focus=null;return go("B")}const fo=e.target.closest("[data-fo]");if(fo){focus=kb=fo.dataset.fo;return go("B")}const g=e.target.closest("[data-go]"),c=e.target.closest("[data-close]"),n=e.target.closest("[data-id]");
- if(g)go("A",g.dataset.go);else if(c)card();else if(n){const i=n.dataset.id;if(i[0]=="x"||i[0]=="m")return go("A",G.N.find(z=>z.id==i).par.slice(2));if(i[0]=="t")return go("A",i.slice(2));if(V=="B"&&G&&G.vert&&(i[0]=="a"||i[0]=="p"))kb=i,setFocus(i==focus?(i[0]=="p"?"a:"+P[i.slice(2)].a:null):i);else card(i)}};
+ if(g)go("A",g.dataset.go);else if(c){card();sel=hot=null;lit()}else if(n){const i=n.dataset.id;if(i[0]=="x"||i[0]=="m")return go("A",G.N.find(z=>z.id==i).par.slice(2));if(i[0]=="t")return go("A",i.slice(2));if(V=="B"&&G&&G.vert&&(i[0]=="a"||i[0]=="p"))kb=i,setFocus(i==focus?(i[0]=="p"?"a:"+P[i.slice(2)].a:null):i);else card(i)}};
 /* Keyboard, narrow layout: up/down move along the visible rows, right or Enter opens, left steps back up, Escape closes. */
 const open=()=>cardEl.classList.contains("on");
 function rows(){return G&&G.vert?G.N.filter(n=>!n.hide&&((n.k=="a"&&G.depth<2)||n.k=="p"||n.ln||n.par||n.of)).sort((a,b)=>a.y-b.y):[]}
@@ -380,13 +488,15 @@ function setKb(id,still){kb=id;app.querySelectorAll(".n.kb").forEach(e=>e.classL
  const el=id&&[...app.querySelectorAll(".n")].find(e=>e.dataset.id==id);if(!el)return;el.classList.add("kb");if(still)return;
  const r=el.getBoundingClientRect(),bot=innerHeight-(open()&&innerWidth<900?cardEl.offsetHeight:0)-40;
  if(r.top<70)scrollBy({top:r.top-90,behavior:"smooth"});else if(r.bottom>bot)scrollBy({top:r.bottom-bot+20,behavior:"smooth"})}
-document.onkeydown=e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+document.onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&!e.altKey&&(e.key=="k"||e.key=="K")){e.preventDefault();return $("#pal")&&$("#pal").classList.contains("on")?palClose():palette()}
+ if(e.target.id=="pf"&&e.key=="Escape"){e.target.value="";pq="";plDraw();e.target.blur();return}
+ if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
  if(V=="A"){if(k=="ArrowLeft"||k=="Escape"){if(from=="B")kb="t:"+cur;go(from)}return}
  if(V=="T"){const R=[...app.querySelectorAll(".tn")];if(!R.length)return;
   if(k=="ArrowDown"||k=="ArrowUp"){e.preventDefault();tk=Math.max(0,Math.min(R.length-1,tk+(k=="ArrowDown"?1:-1)));R.forEach((r,i)=>r.classList.toggle("kb",i==tk));R[tk].scrollIntoView({block:"nearest"})}
   if(k=="Enter"||k=="ArrowRight")R[tk].click();
   return}
- if(k=="Escape"){open()?card():setFocus(null);return}
+ if(k=="Escape"){if(open()){card();sel=hot=null;lit()}else setFocus(null);return}
  if(!G||!G.vert||!/^Arrow|^Enter$/.test(k))return;
  const R=rows(),i=R.findIndex(n=>n.id==kb),n=R[i];if(!R.length)return;e.preventDefault();
  if(k=="ArrowDown")return setKb((R[i+1]||R[Math.max(i,0)]).id);
@@ -458,5 +568,5 @@ $("#askf textarea").onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey){e.preventDefau
 document.addEventListener("visibilitychange",()=>log(document.hidden?"hidden":"visible"));
 render();load();setInterval(load,5000);log("open",NAMES[V]);
 if(q.get("then"))setTimeout(()=>setFocus(q.get("then")),1500);if(q.get("keys"))q.get("keys").split(",").forEach((k,i)=>setTimeout(()=>document.onkeydown({key:k,target:document.body,preventDefault(){}}),1500+i*700));if(q.get("solve"))q.get("solve").split(",").forEach((v,i)=>{setTimeout(()=>answer(v),1500+i*600);if(q.get("next")!="0"||i<q.get("solve").split(",").length-1)setTimeout(nextStep,1800+i*600)});if(q.get("deb"))setTimeout(()=>{const b=$("[data-deb]");if(b)debrief(b.dataset.deb)},1500);if(q.get("card"))setTimeout(()=>card(q.get("card")),2500); /* test hook: focus a node after load, through the animated path */
-onresize=()=>{if(G&&G.vert!=VERT()){G=null;render()}};
+onresize=()=>{if(V=="B"&&(!VERT()||!(G&&G.vert))){G=null;render()}else if(G&&G.vert!=VERT()){G=null;render()}};
 </script>

@@ -16,9 +16,10 @@ Next: concrete next action
 - event-id | ISO timestamp | decision/evidence/question/handoff: statement and evidence link
 - event-id | ISO timestamp | key decision: the one choice that mattered most ([Concept](../concepts/concept.md))
 - event-id | ISO timestamp | learned: a fact about the domain | source link or file:line
+- event-id | ISO timestamp | concept: how the task used a concept, when no one decision did ([Concept](../concepts/concept.md))
 ```
 
-`Topic`, `Why`, `key decision` and `learned` are optional. The [learning panel](../references/panel.md) reads them. Use `key decision` at most once per task, and log `learned` only with a source you inspected.
+`Topic`, `Why`, `key decision`, `learned` and `concept` are optional. The [learning panel](../references/panel.md) reads them. Use `key decision` at most once per task, and log `learned` only with a source you inspected.
 
 ## Debrief
 
