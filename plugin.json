@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "work-to-knowledge",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Turn scoped agent work into a journal, evidence-backed debriefs, and connected learning notes.",
   "author": {
     "name": "Pablo Ríos"
