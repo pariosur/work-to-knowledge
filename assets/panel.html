@@ -536,8 +536,8 @@ function panzoom(svg){const v=svg.viewBox.baseVal;let d;
  svg.onpointermove=e=>{if(!d)return;const r=svg.getBoundingClientRect();v.x-=(e.clientX-d[0])/r.width*v.width;v.y-=(e.clientY-d[1])/r.height*v.height;d=[e.clientX,e.clientY]};
 }
 /* read trail-data.json from panel.py and re-read it every 5 s */
-let last="";
-async function load(){try{const t=await(await fetch("trail-data.json",{cache:"no-store"})).text();if(t==last)return;const j=JSON.parse(t),done=played&&step>=T.length;last=t;({P,T}=j);if(done)step=T.length;else played=false;
+let last="",shownDay=isoDay();
+async function load(){try{const t=await(await fetch("trail-data.json",{cache:"no-store"})).text();if(t==last&&isoDay()==shownDay)return;shownDay=isoDay();/* a new day redraws too: Today, Yesterday and the daily round move with the clock */const j=JSON.parse(t),done=played&&step>=T.length;last=t;({P,T}=j);if(done)step=T.length;else played=false;
   /* when the live task changes or logs something new, open its branch and skip the time-lapse */
   const L=T.find(x=>x.live),sig=L?L.id+"|"+L.d.length+"|"+(L.notes||[]).length:"";if(sig&&sig!=liveSig){focus="p:"+L.p;kb="t:"+L.id;keep=played=true;step=T.length}liveSig=sig;S=j.S||{};C=j.C||{};K=j.K||[];A=j.A||{};D=j.D||{};showC=!Object.keys(A).length;G=null;if(!T.find(x=>x.id==cur))cur=(T[T.length-1]||{}).id;document.body.classList.toggle("ask",!!j.ask);render()}catch(e){console.error(e)}}
 /* When the config sets panel.usage_log, the server appends what you do here to that file. Test runs are not sent. */
