@@ -127,6 +127,10 @@ Read the [full validation results](VALIDATION.md) and [workflow details](referen
 
 Edit the portable root `SKILL.md`, `references/`, `assets/` templates, and `scripts/loop_state.py`, then run `python3 scripts/sync_plugin.py`. The committed `skills/work-to-knowledge/` bundle is generated from those files so all three hosts load the same workflow and all references survive plugin caching. `skills/setup/` is the explicit setup entry point, not another recorder. Tests reject drift, missing resources, duplicate skill names, unsafe paths, and mismatched versions.
 
+### Releasing
+
+Each release bumps `version` in `package.json`, `plugin.json`, `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json` to the same new number, in the pull request that makes the change. Claude Code compares this number to decide whether an installed plugin has an update, so a merge without a bump never reaches installed copies. After the merge, tag the merge commit `vX.Y.Z` and push the tag. Use a patch bump for fixes, a minor bump for new features or journal fields, and a major bump for changes that break existing stores.
+
 The root `package.json` explicitly selects the main skill for Pi. It has no dependencies, install scripts, extensions, or hooks and is not published to npm. The root `plugin.json` follows the portable Agent Plugins format; `.codex-plugin/plugin.json` preserves the supported Codex compatibility format and `.claude-plugin/plugin.json` supplies Claude metadata. `.agents/plugins/marketplace.json` and `.claude-plugin/marketplace.json` both expose the same package. No active user configuration is bundled.
 
 ## Provenance and rights
