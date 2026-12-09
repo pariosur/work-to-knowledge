@@ -48,6 +48,7 @@ select{font:inherit;color:var(--ink);background:var(--paper);border:0;border-bot
 .cw{font-size:13.5px;line-height:1.45;font-style:italic;margin:10px 0 10px;padding-left:12px;border-left:1px solid var(--line)}.cl{font-size:13px;font-style:italic;border-bottom:1px solid var(--line)}.cl:hover{color:var(--acc)}
 .tg{font-size:11px;font-variant:small-caps;letter-spacing:.08em;color:var(--mut);margin:18px 0 6px}
 .trow{margin:0 0 11px}.tn{text-align:left;font-size:14.5px;line-height:1.4}.tn.now{color:var(--acc)}.tn.kb{text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}.tn:hover{color:var(--acc)}
+.ts{font-size:13px;line-height:1.45;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tc{font-size:11.5px;font-style:italic;color:var(--mut);margin-left:8px;white-space:nowrap;border-bottom:1px solid var(--line)}.tc:hover{color:var(--acc)}
 .tl{font-size:13px;line-height:1.45;color:var(--mut);margin:5px 0 0 2px;padding-left:12px;border-left:1px solid var(--line)}.tl.m{font-style:italic;color:var(--ink);opacity:.8}
 .chips{display:inline}.chips:not(:empty)::before{content:""}
@@ -236,8 +237,11 @@ function today(){
  const day=d=>d==t0?"Today":d==y0?"Yesterday":new Date(d+"T12:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
  const area=t=>{const a=P[t.p].a;return a&&A[a]?A[a].k:P[t.p].k};
  const groups=ts=>{const g={};ts.forEach(t=>(g[area(t)]??=[]).push(t));return Object.entries(g).sort((x,y)=>y[1].length-x[1].length)};
- const row=t=>{const n=(t.notes||[]).length,open=t.live||openN.has(t.id);
-  return`<div class="trow"><button class="tn${t.live?" now":""}" data-id="t:${esc(t.id)}">${esc(t.what)}</button>${n&&!t.live?`<button class="tc" data-notes="${esc(t.id)}">${open?"hide":n+" learned"}</button>`:""}`
+ /* every task folds: a live one shows its summary (or the first sentence of its why), and its decisions and what was learned open on click */
+ const row=t=>{const n=(t.notes||[]).length,m=t.live?t.d.length:0,open=openN.has(t.id),pl=(k,w)=>k?`${k} ${w}${k==1?"":"s"}`:"";
+  const lab=[pl(m,"decision"),n?n+" learned":""].filter(Boolean).join(", ");
+  return`<div class="trow"><button class="tn${t.live?" now":""}" data-id="t:${esc(t.id)}">${esc(t.what)}</button>${lab?`<button class="tc" data-notes="${escA(t.id)}">${open?"hide":lab}</button>`:""}`
+  +((s=>t.live&&s?`<div class="ts">${esc(s)}</div>`:"")(t.sum||t.why.split(/(?<=[.;])\s/)[0]))
   +(open?(t.notes||[]).map(w=>`<div class="tl m">${esc(w)}</div>`).join("")+(t.live?t.d.map(d=>`<div class="tl">${esc(d.w)}</div>`).join(""):""):"")+`</div>`};
  const live=T.filter(t=>t.live).reverse(),done=T.filter(t=>!t.live).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
  const days=[];for(const t of done){let d=days.find(x=>x.d==t.date);if(!d){if(days.length>=6)break;days.push(d={d:t.date,ts:[]})}d.ts.push(t)}
@@ -532,8 +536,8 @@ function panzoom(svg){const v=svg.viewBox.baseVal;let d;
  svg.onpointermove=e=>{if(!d)return;const r=svg.getBoundingClientRect();v.x-=(e.clientX-d[0])/r.width*v.width;v.y-=(e.clientY-d[1])/r.height*v.height;d=[e.clientX,e.clientY]};
 }
 /* read trail-data.json from panel.py and re-read it every 5 s */
-let last="";
-async function load(){try{const t=await(await fetch("trail-data.json",{cache:"no-store"})).text();if(t==last)return;const j=JSON.parse(t),done=played&&step>=T.length;last=t;({P,T}=j);if(done)step=T.length;else played=false;
+let last="",shownDay=isoDay();
+async function load(){try{const t=await(await fetch("trail-data.json",{cache:"no-store"})).text();if(t==last&&isoDay()==shownDay)return;shownDay=isoDay();/* a new day redraws too: Today, Yesterday and the daily round move with the clock */const j=JSON.parse(t),done=played&&step>=T.length;last=t;({P,T}=j);if(done)step=T.length;else played=false;
   /* when the live task changes or logs something new, open its branch and skip the time-lapse */
   const L=T.find(x=>x.live),sig=L?L.id+"|"+L.d.length+"|"+(L.notes||[]).length:"";if(sig&&sig!=liveSig){focus="p:"+L.p;kb="t:"+L.id;keep=played=true;step=T.length}liveSig=sig;S=j.S||{};C=j.C||{};K=j.K||[];A=j.A||{};D=j.D||{};showC=!Object.keys(A).length;G=null;if(!T.find(x=>x.id==cur))cur=(T[T.length-1]||{}).id;document.body.classList.toggle("ask",!!j.ask);render()}catch(e){console.error(e)}}
 /* When the config sets panel.usage_log, the server appends what you do here to that file. Test runs are not sent. */

@@ -18,6 +18,7 @@ JOURNAL = """# Pricing page test
 Task ID: pricing-test
 Status: done
 Topic: conversion
+Summary: Show the plans before visitors leave
 Why: Visitors leave before seeing the plans.
 Next: none
 
@@ -58,6 +59,7 @@ class PanelTests(unittest.TestCase):
         self.assertEqual(t['d'], [{'w': 'Show annual price first', 'c': 'Default effect', 'dom': [], 'key': True}])
         self.assertEqual(t['notes'], ['Most visitors arrive on mobile'])
         self.assertEqual(t['pc'], ['Default effect'])
+        self.assertEqual(t['sum'], 'Show the plans before visitors leave')
         self.assertEqual(t['nm'][0]['src'], 'https://example.com/report')
         self.assertEqual(t['deb'], 'abc.md')
         self.assertEqual(d['C'], {'Default effect': 'People tend to keep the preselected option.'})
