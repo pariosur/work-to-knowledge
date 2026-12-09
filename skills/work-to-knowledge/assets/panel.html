@@ -93,24 +93,27 @@ svg.vert{height:auto}
 .lines{padding-bottom:120px}.lines svg{height:auto;min-width:900px}
 .legend{max-width:900px;margin:0 auto;padding:0 16px}
 
-/* B, wide window: the flow */
-.flow{position:relative;height:100vh;overflow:hidden}
-.flow svg.fl{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-.fb,.fx{fill:none;stroke:var(--ink);transition:stroke-opacity .2s}.fb{stroke-opacity:.06}.fx{stroke-opacity:.045}
-.flow.hov .fb,.flow.hov .fx{stroke-opacity:.03}.flow.hov .fb.on,.flow.hov .fx.on{stroke:var(--acc);stroke-opacity:.5}
-.fn{position:absolute;white-space:nowrap;opacity:var(--o,1);transition:opacity .2s}.flow.hov .fn:not(.on){opacity:.22}
-.fn.bar{width:8px;background:var(--ink)}.fn.bar.p{background:#b8b9ba}.fn.bar.lv{background:var(--acc)}
-.fa{font-size:16px;font-variant:small-caps;letter-spacing:.05em;text-align:right}.fp{font-size:13px;font-style:italic;text-shadow:0 0 4px var(--paper),0 0 4px var(--paper)}
-.fn .k{font-size:11px;font-style:normal;color:var(--mut);margin-left:4px}.fn .lv{font-size:11px;color:var(--acc);margin-left:4px}.fn:hover,.flow.hov .fn.on.fp,.flow.hov .fn.on.fa{color:var(--ink)}.fn.fp:hover,.fn.fa:hover{color:var(--acc)}
+/* B, wide window: matrix (default) or network */
+.flow{position:relative;min-height:100vh}
 .stg{position:absolute;left:0;right:0;top:46px;display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;align-items:baseline;font-size:13px;color:var(--mut);padding:0 18px}
 .stg button{font-variant:small-caps;letter-spacing:.05em;color:#b8b9ba;transition:opacity .2s}.stg button:hover{color:var(--acc)}.flow.hov .stg button:not(.on){opacity:.3}.stg i{margin-left:14px}
-.pl{position:absolute;right:24px;top:90px;bottom:18px;display:flex;flex-direction:column;border-left:1px solid var(--line);padding-left:16px}
-.flow.carded .pl{right:300px}
-.pl .lab{display:flex;justify-content:space-between}.pl .lab span{font-variant:normal;letter-spacing:0;font-style:italic;font-size:12px}
 #pf{font:inherit;font-size:14px;background:none;color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:4px 0;outline:0;margin-top:6px}#pf:focus{border-color:var(--acc)}
-.pll{overflow:auto;flex:1;margin-top:8px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.pr{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:3px 6px 3px 0;font-size:13.5px;transition:opacity .2s}.pr span{color:var(--mut);font-size:12px}.pr:hover{color:var(--acc)}
-.flow.hov .pr:not(.on){opacity:.3}.flow.hov .pr.on{color:var(--acc)}
+.mxw{display:flex;gap:18px;padding:90px 24px 60px}.flow.carded .mxw{padding-right:290px}
+.mxl{flex:none;width:440px}.mxr{flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.mxr svg{display:block}
+.mxh{height:236px;position:relative}.mxh #pf{width:260px;margin:0 0 0 170px}#mxc{font-size:12.5px;line-height:1.4;margin:8px 0 0 170px;width:260px}.mxh .cap{position:absolute;left:170px;bottom:8px;font-size:13px}
+.ma,.mr{display:flex;width:100%;text-align:left;transition:opacity .2s}.ma{height:30px;align-items:flex-end;padding-bottom:5px}.ma span:first-child{width:170px;flex:none;padding-right:14px;text-align:right;font-variant:small-caps;letter-spacing:.05em;font-size:15px}
+.mr{height:22px;align-items:center}.ml{width:170px;flex:none;padding-right:14px;text-align:right;font-style:italic;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:var(--o,1)}
+.mp{position:relative;width:270px;height:22px;flex:none}.mp i{position:absolute;left:0;top:11px;border-top:1px dotted #5a5a5a}.mp b{position:absolute;top:7.5px;width:7px;height:7px;border-radius:50%;background:var(--ink)}.mp .k{position:absolute;top:3px}
+.flow .k{font-size:11px;font-style:normal;color:var(--mut);margin-left:4px}.flow .lv{font-size:11px;color:var(--acc);margin-left:6px}
+.ax{position:relative;height:24px;margin:6px 0 0 170px;width:200px;border-top:1px solid var(--line)}.ax span{position:absolute;top:3px;transform:translateX(-50%);font-size:11px;color:var(--mut)}
+.mr:hover .ml,.ma:hover span:first-child{color:var(--acc)}.flow.hov .mr:not(.on),.flow.hov .ma:not(.on){opacity:.3}.flow.hov .mr.on .ml{color:var(--ink)}.flow.hov .mr.on .mp b{background:var(--acc)}
+.mg{stroke:#2a2a2a}.mc{cursor:pointer;transition:opacity .2s}.mc .hit{fill:transparent}.mb{fill:#8e8e8e}.mc circle{fill:var(--ink)}.ms{stroke:var(--ink);stroke-width:1.2}
+.mn{fill:var(--ink);font-size:12px;font-style:italic}.mk{fill:var(--mut);font-size:11px;text-anchor:middle}.mc:hover .mn{fill:var(--acc)}
+.flow.hov .mc:not(.on){opacity:.15}.flow.hov .mc.on .mb,.flow.hov .mc.on circle{fill:var(--acc)}.flow.hov .mc.on .ms{stroke:var(--acc)}
+.flow svg.nws{display:block}.ne{stroke:var(--ink);stroke-opacity:.16;fill:none;transition:stroke-opacity .2s}.flow.hov .ne{stroke-opacity:.04}.flow.hov .ne.on{stroke:var(--acc);stroke-opacity:.7}
+.nn{cursor:pointer;transition:opacity .2s}.nn circle{fill:var(--ink)}.nn text{fill:var(--ink);font-size:13px;font-style:italic;paint-order:stroke;stroke:var(--paper);stroke-width:4px}.nn .k{fill:var(--mut);font-style:normal}
+.nn:hover text{fill:var(--acc)}.flow.hov .nn:not(.on){opacity:.2}.flow.hov .nn.on circle{fill:var(--acc)}.nal{fill:var(--mut);font-size:15px;font-variant:small-caps;letter-spacing:.05em;text-anchor:middle}
+#hud .mv button[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
 #pal{position:fixed;inset:0;background:#000a;z-index:20;display:none}#pal.on{display:block}
 #palb{position:absolute;left:50%;top:14vh;transform:translateX(-50%);width:min(580px,calc(100vw - 24px));background:var(--paper);border:1px solid var(--line);box-shadow:0 12px 40px #000c}
 #pali{font:inherit;font-size:17px;width:100%;background:none;color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:12px 16px;outline:0}
@@ -370,65 +373,88 @@ function world(){
  else{played=true;step=T.length;apply()} /* the map shows complete on load */
 }
 
-/* ---------- B, wide window: the flow ----------
-   Stages across the top, then product areas, their topics, and the patterns the work used, left to right, sized to the window.
-   Bar heights and band widths count tasks. The pattern column scrolls and filters. Hover or click anything to light what it touches. */
-let hot=null,sel=null,pq="",FL=null,brf=0;
+/* ---------- B, wide window: matrix or network ----------
+   Stages across the top. Matrix, the default: topics grouped by product area, each topic's task count on one scale, and the
+   patterns as columns, with a dot where a topic's tasks used the pattern; a column's bar counts all tasks that used it.
+   Network: each topic near its area, joined to the topics it shares the most patterns with.
+   Hover or click anything to light what it touches. */
+let hot=null,sel=null,pq="",FL=null,NW=null,MV=q.get("mv")=="n"?"n":"m";
 const escA=s=>esc(s).replace(/"/g,"&quot;");
 function patList(){const M={};
  T.forEach(t=>new Set([...t.d.map(d=>d.c).filter(Boolean),...(t.pc||[])]).forEach(c=>{const m=M[c]??={n:c,ts:[],by:{}};m.ts.push(t.id);m.by[t.p]=(m.by[t.p]||0)+1}));
  return Object.values(M).sort((a,b)=>b.ts.length-a.ts.length||(a.n<b.n?-1:1))}
+const HD=236,AH=30,AG=10,RH=22,PW=200;
 function flow(){
- const W=innerWidth,H=innerHeight,Y0=100,Y1=H-26,XA=Math.round(W*.2),XT=Math.round(W*.42),PL=Math.round(W*.68),cnt={},live={},last={};
+ const cnt={},live={},last={};
  T.forEach(t=>{cnt[t.p]=(cnt[t.p]||0)+1;if(t.live)live[t.p]=(live[t.p]||0)+1;if(!last[t.p]||t.date>last[t.p])last[t.p]=t.date});
  const tops=a=>Object.keys(P).filter(p=>cnt[p]&&(a?P[p].a==a:!(P[p].a&&A[P[p].a]))).sort((x,y)=>cnt[y]-cnt[x]);
  const areas=[...Object.keys(A).map(a=>({id:a,ts:tops(a)})),{id:null,ts:tops(null)}].filter(a=>a.ts.length).map(a=>({...a,n:a.ts.reduce((s,p)=>s+cnt[p],0)})).sort((x,y)=>y.n-x.n);
- const nt=areas.reduce((n,a)=>n+a.ts.length,0),GI=4,GA=14,k=Math.max(.4,(Y1-Y0-GI*(nt-areas.length)-GA*(areas.length-1))/Math.max(1,T.length));
- const pos={},now=Date.now(),fresh=p=>{const d=(now-new Date(last[p]+"T12:00"))/864e5;return d<=7?1:d<=21?.75:.5};
- let y=Y0;areas.forEach(a=>{a.y=y;a.ts.forEach(p=>{const h=Math.max(5,cnt[p]*k);pos[p]={y,h};y+=h+GI});y-=GI;a.h=y-a.y;y+=GA});
- const pl=patList();FL={pos,XT,pl,by:Object.fromEntries(pl.map(m=>["c:"+m.n,m]))};
- const f1=v=>v.toFixed(1),curve=(x1,y1,x2,y2)=>{const m=(x1+x2)/2;return`M${x1} ${f1(y1)} C${m} ${f1(y1)} ${m} ${f1(y2)} ${x2} ${f1(y2)}`};
- let bands="",nodes="";
- areas.forEach(a=>{const sum=a.ts.reduce((s,p)=>s+pos[p].h,0),ay=a.y+(a.h-sum)/2,an=a.id?"a:"+a.id:null;let off=ay;
-  if(an)nodes+=`<button class="fn bar" aria-label="${escA(A[a.id].k)}" data-n="${an}" data-id="${an}" style="left:${XA}px;top:${f1(ay)}px;height:${f1(sum)}px"></button>`
-   +`<button class="fn fa" data-n="${an}" data-id="${an}" style="right:${W-XA+12}px;top:${f1(ay+sum/2-12)}px">${esc(A[a.id].k)}<span class="k">${a.n}</span></button>`;
-  a.ts.forEach(p=>{const q=pos[p];if(an)bands+=`<path class="fb" data-a="${an}" data-b="p:${escA(p)}" stroke-width="${f1(Math.max(1,q.h-2))}" d="${curve(XA+8,off+q.h/2,XT,q.y+q.h/2)}"/>`;off+=q.h})});
- let prev=-99;Object.keys(pos).sort((x,y)=>pos[x].y-pos[y].y).forEach(p=>{const q=pos[p],pn="p:"+escA(p),ly=Math.max(q.y+q.h/2-10,prev+17);prev=ly;
-  nodes+=`<button class="fn bar p${live[p]?" lv":""}" aria-label="${escA(P[p].k)}" data-n="${pn}" data-id="${pn}" style="left:${XT}px;top:${f1(q.y)}px;height:${f1(q.h)}px;--o:${fresh(p)}"></button>`
-   +`<button class="fn fp" data-n="${pn}" data-id="${pn}" style="left:${XT+16}px;top:${f1(ly)}px">${esc(P[p].k)}<span class="k">${cnt[p]}</span>${live[p]?`<span class="lv">${live[p]} live</span>`:""}</button>`});
+ const pl=patList();FL={pl,by:Object.fromEntries(pl.map(m=>["c:"+m.n,m]))};NW=null;
  const st=Object.keys(S),chain=st.filter(s=>S[s].chain!==false),off=st.filter(s=>S[s].chain===false),sb=s=>`<button data-n="s:${escA(s)}" data-id="s:${escA(s)}">${esc(S[s].k)}</button>`;
  const stg=st.length?`<div class="stg">${chain.map(sb).join("<span>→</span>")}${off.length?`<i>off the chain:</i>${off.map(sb).join("")}`:""}</div>`:"";
  const typing=document.activeElement&&document.activeElement.id=="pf";
- app.innerHTML=`<div class="flow">${stg}<svg class="fl" aria-hidden="true"><g>${bands}</g><g id="fx"></g></svg>${nodes}<aside class="pl" style="left:${PL}px"><div class="lab">patterns<span>${pl.length} · tasks using each</span></div><input id="pf" placeholder="Search patterns   ⌘K" aria-label="Search patterns" value="${escA(pq)}"><div class="pll"></div></aside></div>`;
- hud.innerHTML=`<button data-today>today</button><b style="margin-left:10px">map</b><button data-search>search ⌘K</button>`;
+ app.innerHTML=`<div class="flow ${MV=="n"?"nw":"mx"}">${stg}${MV=="n"?network(cnt,areas):matrix(cnt,live,last,areas)}</div>`;
+ hud.innerHTML=`<button data-today>today</button><b style="margin-left:10px">map</b><span class="mv">${[["m","matrix"],["n","network"]].map(([k,l])=>`<button data-mv="${k}" aria-pressed="${MV==k}">${l}</button>`).join("")}</span><button data-search>search ⌘K</button>`;
  scrollTo(0,0);const fl=app.firstChild,pf=$("#pf");
  fl.onmouseover=e=>{const n=e.target.closest("[data-n]");hot=n?n.dataset.n:sel;lit()};fl.onmouseleave=()=>{hot=sel;lit()};
  fl.addEventListener("click",e=>{const n=e.target.closest("[data-n]");if(n){sel=hot=n.dataset.n;lit()}},true);
- pf.oninput=()=>{pq=pf.value.trim().toLowerCase();plDraw()};if(typing){pf.focus();pf.setSelectionRange(pf.value.length,pf.value.length)}
- $(".pll").onscroll=()=>{cancelAnimationFrame(brf);brf=requestAnimationFrame(fbands)};
- hot=sel;plDraw();if(sel)card(sel);
-}
-function plDraw(){const l=$(".pll");if(!l)return;
- const m=FL.pl.filter(x=>!pq||x.n.toLowerCase().includes(pq)||(C[x.n]||"").toLowerCase().includes(pq));
- l.innerHTML=m.map(x=>`<button class="pr" data-n="c:${escA(x.n)}" data-id="c:${escA(x.n)}">${esc(x.n)}<span>${x.ts.length}</span></button>`).join("")||`<p class="sub">No pattern matches.</p>`;fbands()}
-/* topic to pattern bands, drawn only to the rows in view, so they follow the list as it scrolls */
-function fbands(){const g=$("#fx"),l=$(".pll");if(!g||!l)return;const lr=l.getBoundingClientRect(),x1=FL.XT+8,x2=lr.left-20,out=[];
- l.querySelectorAll(".pr").forEach(r=>{const b=r.getBoundingClientRect(),m=FL.by[r.dataset.n];if(!m||b.bottom<lr.top||b.top>lr.bottom)return;const y2=b.top+b.height/2;
-  Object.entries(m.by).forEach(([p,c])=>{const q=FL.pos[p];if(!q)return;const y1=q.y+q.h/2,mx=(x1+x2)/2;
-   out.push(`<path class="fx" data-a="p:${escA(p)}" data-b="${escA(r.dataset.n)}" stroke-width="${Math.min(4,.5+c*.5).toFixed(1)}" d="M${x1} ${y1.toFixed(1)} C${mx} ${y1.toFixed(1)} ${mx} ${y2.toFixed(1)} ${x2} ${y2.toFixed(1)}"/>`)})});
- g.innerHTML=out.join("");lit()}
+ if(pf){pf.oninput=()=>{pq=pf.value.trim().toLowerCase();mxCols()};if(typing){pf.focus();pf.setSelectionRange(pf.value.length,pf.value.length)}}
+ hot=sel;mxCols();lit();if(sel)card(sel)}
+/* left half of the matrix: one row per topic, a dot at its task count, rows grouped under their area */
+function matrix(cnt,live,last,areas){
+ const max=Math.max(1,...Object.values(cnt)),sx=v=>v/max*PW,now=Date.now(),fresh=p=>{const d=(now-new Date(last[p]+"T12:00"))/864e5;return d<=7?1:d<=21?.75:.5};
+ const named=areas.some(a=>a.id),rows={};let y=HD,h="";
+ areas.forEach((a,i)=>{if(named){if(i)y+=AG;const an=a.id?"a:"+a.id:null,lb=`<span>${a.id?esc(A[a.id].k):"other"}</span><span class="k">${a.n}</span>`;
+   h+=an?`<button class="ma" data-n="${an}" data-id="${an}" style="margin-top:${i?AG:0}px">${lb}</button>`:`<div class="ma" style="margin-top:${i?AG:0}px">${lb}</div>`;y+=AH}
+  a.ts.forEach(p=>{rows[p]=y+RH/2;y+=RH;const x=sx(cnt[p]).toFixed(1),pn="p:"+escA(p);
+   h+=`<button class="mr" data-n="${pn}" data-id="${pn}" style="--o:${fresh(p)}"><span class="ml">${esc(P[p].k)}</span><span class="mp"><i style="width:${x}px"></i><b style="left:${(x-3.5).toFixed(1)}px"></b><span class="k" style="left:${(+x+8).toFixed(1)}px">${cnt[p]}${live[p]?`<span class="lv">${live[p]} live</span>`:""}</span></span></button>`})});
+ const stp=[1,2,5,10,20,50,100,200,500].find(s=>max/s<=5)||1000,ticks=Array.from({length:Math.floor(max/stp)+1},(_,i)=>i*stp);
+ FL.rows=rows;FL.H=y;
+ return `<div class="mxw"><div class="mxl"><div class="mxh"><input id="pf" placeholder="Filter patterns" aria-label="Filter patterns" value="${escA(pq)}"><p id="mxc" class="sub"></p><span class="cap">tasks per topic</span></div>${h}<div class="ax">${ticks.map(v=>`<span style="left:${sx(v).toFixed(1)}px">${v}</span>`).join("")}</div></div><div class="mxr"><svg id="mxs" role="img" aria-label="Patterns as columns: the bar counts tasks that used the pattern, a dot marks each topic whose tasks used it"></svg></div></div>`}
+/* right half: one column per pattern that two or more topics used, or every pattern the filter matches */
+function mxCols(){const s=$("#mxs");if(!s)return;const R=FL.rows,ids=Object.keys(R),inR=p=>R[p]!=null;
+ const all=FL.pl.filter(m=>Object.keys(m.by).some(inR)),has=x=>x.toLowerCase().includes(pq);
+ const cols=all.filter(m=>pq?has(m.n)||has(C[m.n]||""):Object.keys(m.by).filter(inR).length>1||"c:"+m.n==sel);
+ const CW=18,BH=64,W=Math.max(CW,cols.length*CW),H=FL.H+8,mx=Math.max(1,...cols.map(m=>m.ts.length)),clip=t=>t.length>26?t.slice(0,25)+"…":t;
+ s.innerHTML=ids.map(p=>`<line class="mg" x1="0" x2="${W}" y1="${R[p]}" y2="${R[p]}"/>`).join("")+cols.map((m,i)=>{
+  const cx=i*CW+CW/2,ys=Object.keys(m.by).filter(inR).map(p=>R[p]),bh=Math.max(1,m.ts.length/mx*BH),cn="c:"+escA(m.n);
+  return `<g class="mc" data-n="${cn}" data-id="${cn}" data-col><rect class="hit" x="${i*CW}" y="0" width="${CW}" height="${H}"/><rect class="mb" x="${cx-4}" y="${(14+BH-bh).toFixed(1)}" width="8" height="${bh.toFixed(1)}"/><text class="mk" x="${cx}" y="${(10+BH-bh).toFixed(1)}">${m.ts.length}</text><text class="mn" transform="translate(${cx+4} ${HD-8}) rotate(-90)">${esc(clip(m.n))}</text>`
+   +(ys.length>1?`<line class="ms" x1="${cx}" x2="${cx}" y1="${Math.min(...ys)}" y2="${Math.max(...ys)}"/>`:"")
+   +Object.entries(m.by).filter(([p])=>inR(p)).map(([p,c])=>`<circle cx="${cx}" cy="${R[p]}" r="${Math.min(6,1.6+1.2*Math.sqrt(c)).toFixed(1)}"><title>${esc(P[p].k)}: ${c} task${c==1?"":"s"}</title></circle>`).join("")+`</g>`}).join("");
+ s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.style.width=W+"px";s.style.height=H+"px";
+ const cap=$("#mxc");if(cap)cap.textContent=pq?(cols.length?`${cols.length} of ${all.length} patterns match`:"No pattern matches."):`${cols.length} patterns used in two or more topics. Filter to find the other ${all.length-cols.length}.`;
+ lit()}
+/* topics placed near their area by a short force layout, each joined to the topics it shares the most patterns with */
+function network(cnt,areas){
+ const W=innerWidth,H=Math.max(480,innerHeight-100),ps=areas.flatMap(a=>a.ts.map(p=>({p,a:a.id}))),sets={};
+ FL.pl.forEach(m=>Object.keys(m.by).forEach(p=>(sets[p]??=new Set).add(m.n)));
+ /* each topic keeps its two closest neighbours by shared patterns over all patterns of the pair (Jaccard), so big topics do not take every line */
+ const sim=[];ps.forEach((x,i)=>ps.slice(i+1).forEach(y=>{const a=sets[x.p]||new Set,b=sets[y.p]||new Set;let w=0;a.forEach(c=>{if(b.has(c))w++});if(w)sim.push([x.p,y.p,w,w/(a.size+b.size-w)])}));
+ const keep=new Set();ps.forEach(x=>sim.filter(e=>e[0]==x.p||e[1]==x.p).sort((a,b)=>b[3]-a[3]).slice(0,2).forEach(e=>keep.add(e)));const E=[...keep];
+ const r=rng(7),cx=W/2,cy=90+H/2,ac={},na=areas.length;
+ areas.forEach((a,i)=>{const t=2*Math.PI*i/na-Math.PI/2;/* areas on a ring, biggest at the top */ac[a.id]=na>1?[cx-60+Math.cos(t)*W*.3,cy+Math.sin(t)*H*.33]:[cx,cy]});
+ const N=ps.map(x=>({...x,x:ac[x.a][0]+(r()-.5)*90,y:ac[x.a][1]+(r()-.5)*90,rad:3+1.6*Math.sqrt(cnt[x.p])})),by=Object.fromEntries(N.map(n=>[n.p,n]));
+ for(let it=0;it<300;it++){const k=1-it/300;N.forEach(n=>{n.vx=0;n.vy=0});
+  N.forEach((a,i)=>N.slice(i+1).forEach(b=>{let dx=a.x-b.x,dy=a.y-b.y;const d=Math.sqrt(dx*dx+dy*dy)+.01,gap=a.rad+b.rad+70;let f=Math.min(30,6000/(d*d));if(d<gap)f+=(gap-d)*.4;dx/=d;dy/=d;a.vx+=dx*f;a.vy+=dy*f;b.vx-=dx*f;b.vy-=dy*f}));
+  E.forEach(([p,o,w,j])=>{const a=by[p],b=by[o],dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)+.01,f=(d-130)*.006*j;a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f});
+  N.forEach(n=>{const c=ac[n.a];n.vx+=(c[0]-n.x)*.09;n.vy+=(c[1]-n.y)*.09;n.x=Math.max(60,Math.min(W-200,n.x+n.vx*k));n.y=Math.max(110,Math.min(70+H,n.y+n.vy*k))})}
+ NW={adj:{}};E.forEach(([a,b])=>{(NW.adj["p:"+a]??=[]).push("p:"+b);(NW.adj["p:"+b]??=[]).push("p:"+a)});
+ const f1=v=>v.toFixed(1),labs=areas.filter(a=>a.id).map(a=>{const ns=N.filter(n=>n.a==a.id);return`<text class="nal" x="${f1(ns.reduce((s,n)=>s+n.x,0)/ns.length)}" y="${f1(Math.min(...ns.map(n=>n.y-n.rad))-16)}">${esc(A[a.id].k)}</text>`}).join("");
+ return `<svg class="nws" style="width:${W}px;height:${90+H}px" viewBox="0 0 ${W} ${90+H}" role="img" aria-label="Topics near their product area, joined by the patterns they share">`
+  +E.map(([a,b,w,j])=>`<path class="ne" data-a="p:${escA(a)}" data-b="p:${escA(b)}" stroke-width="${(.6+j*6).toFixed(1)}" d="M${f1(by[a].x)} ${f1(by[a].y)}L${f1(by[b].x)} ${f1(by[b].y)}"><title>${esc(P[a].k)} and ${esc(P[b].k)}: ${w} shared pattern${w==1?"":"s"}</title></path>`).join("")+labs
+  +N.map(n=>`<g class="nn" data-n="p:${escA(n.p)}" data-id="p:${escA(n.p)}" transform="translate(${f1(n.x)} ${f1(n.y)})"><circle r="${f1(n.rad)}"/><text x="${f1(n.rad+5)}" y="4">${esc(P[n.p].k)} <tspan class="k">${cnt[n.p]}</tspan></text></g>`).join("")+`</svg>`}
 /* what a node touches: an area's stages, topics and their patterns; a topic's area and patterns; a pattern's topics and their areas */
 function famF(id){const s=new Set();if(!id||!FL)return s;const k=id[0],v=id.slice(2);s.add(id);
  const up=p=>{s.add("p:"+p);const a=P[p]&&P[p].a;if(a&&A[a]){s.add("a:"+a);(A[a].s||[]).forEach(x=>s.add("s:"+x))}},pats=p=>FL.pl.forEach(m=>{if(m.by[p])s.add("c:"+m.n)});
  const under=a=>Object.keys(P).filter(p=>P[p].a==a).forEach(p=>{s.add("p:"+p);pats(p)});
- if(k=="p"){up(v);pats(v)}
+ if(k=="p"){up(v);pats(v);if(NW)(NW.adj[id]||[]).forEach(x=>s.add(x))}
  if(k=="a"&&A[v]){(A[v].s||[]).forEach(x=>s.add("s:"+x));under(v)}
  if(k=="s")Object.keys(A).filter(a=>(A[a].s||[]).includes(v)).forEach(a=>{s.add("a:"+a);under(a)});
  if(k=="c"&&FL.by[id])Object.keys(FL.by[id].by).forEach(up);
  return s}
 function lit(){const f=app.querySelector(".flow");if(!f)return;const s=famF(hot);f.classList.toggle("hov",!!hot);
  f.querySelectorAll("[data-n]").forEach(e=>e.classList.toggle("on",s.has(e.dataset.n)));
- f.querySelectorAll("path[data-a]").forEach(e=>e.classList.toggle("on",s.has(e.dataset.a)&&s.has(e.dataset.b)))}
+ f.querySelectorAll("path[data-a]").forEach(e=>e.classList.toggle("on",(e.dataset.a==hot||e.dataset.b==hot)&&s.has(e.dataset.a)&&s.has(e.dataset.b)||hot&&hot[0]!="p"&&s.has(e.dataset.a)&&s.has(e.dataset.b)))}
 
 /* ---------- search: ⌘K, or the search button, finds patterns by name or definition, and tasks by name ---------- */
 let pk=0,PR=[];
@@ -446,13 +472,13 @@ function palDraw(){const v=$("#pali").value.trim().toLowerCase(),has=x=>String(x
 function palClose(){const p=$("#pal");if(p)p.classList.remove("on")}
 function palPick(j){const r=PR[j];palClose();if(!r)return;log("search pick",r.id);
  if(r.id[0]=="t")return go("A",r.id.slice(2));
- pq="";if(V!="B"){focus=null;go("B")}else render();sel=hot=r.id;lit();card(r.id);
- const row=[...document.querySelectorAll(".pr")].find(e=>e.dataset.n==r.id);if(row)row.scrollIntoView({block:"center"})}
+ pq="";sel=hot=r.id;if(V!="B"){focus=null;go("B")}else render();lit();card(r.id);
+ const col=[...document.querySelectorAll("[data-col]")].find(e=>e.dataset.n==r.id);if(col)col.scrollIntoView({block:"nearest",inline:"center"})}
 
 /* ---------- detail card ---------- */
 function card(id){
  app.querySelectorAll(".n.sel").forEach(e=>e.classList.remove("sel"));
- const fl=app.querySelector(".flow");if(fl){fl.classList.toggle("carded",!!id);cancelAnimationFrame(brf);brf=requestAnimationFrame(fbands)}
+ const fl=app.querySelector(".flow");if(fl)fl.classList.toggle("carded",!!id);
  if(!id){cardEl.classList.remove("on");document.body.style.paddingBottom="";return}
  const k=id[0],v=id.slice(2),it=(t,b,s)=>`<button class="it" data-id="t:${t.id}"><b>${b}</b><br><span class="sub">${s}</span></button>`;
  const each=f=>T.flatMap(t=>t.d.filter(f).map(d=>[t,d])).sort((a,b)=>(b[1].st||0)-(a[1].st||0));
@@ -474,7 +500,8 @@ function card(id){
  if(innerWidth<900){const hh=cardEl.offsetHeight;document.body.style.paddingBottom=hh+"px";
   if(el){const r=el.getBoundingClientRect(),room=innerHeight-hh-36;if(r.bottom>room)scrollBy({top:r.bottom-room,behavior:"smooth"})}}
 }
-document.onclick=e=>{const pi=e.target.closest("[data-pi]");if(pi)return palPick(+pi.dataset.pi);if(e.target.id=="pal")return palClose();if(e.target.closest("[data-search]"))return palette();
+document.onclick=e=>{const mv=e.target.closest("[data-mv]");if(mv){MV=mv.dataset.mv;q.set("mv",MV);try{history.replaceState(0,"","?"+q)}catch(x){}log("map view",MV=="n"?"network":"matrix");return render()}
+ const pi=e.target.closest("[data-pi]");if(pi)return palPick(+pi.dataset.pi);if(e.target.id=="pal")return palClose();if(e.target.closest("[data-search]"))return palette();
  const db=e.target.closest("[data-deb]");if(db)return debrief(db.dataset.deb);
  const co=e.target.closest("[data-copt]");if(co)return answer(co.dataset.copt);if(e.target.closest("[data-cnext]"))return nextStep();if(e.target.closest("[data-cmore]"))return more();
  if(e.target.closest("[data-cnum]")){const n=$("#cnum");return n&&n.value!==""?answer(n.value):0}
@@ -493,7 +520,7 @@ function setKb(id,still){kb=id;app.querySelectorAll(".n.kb").forEach(e=>e.classL
  const r=el.getBoundingClientRect(),bot=innerHeight-(open()&&innerWidth<900?cardEl.offsetHeight:0)-40;
  if(r.top<70)scrollBy({top:r.top-90,behavior:"smooth"});else if(r.bottom>bot)scrollBy({top:r.bottom-bot+20,behavior:"smooth"})}
 document.onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&!e.altKey&&(e.key=="k"||e.key=="K")){e.preventDefault();return $("#pal")&&$("#pal").classList.contains("on")?palClose():palette()}
- if(e.target.id=="pf"&&e.key=="Escape"){e.target.value="";pq="";plDraw();e.target.blur();return}
+ if(e.target.id=="pf"&&e.key=="Escape"){e.target.value="";pq="";mxCols();e.target.blur();return}
  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
  if(V=="A"){if(k=="ArrowLeft"||k=="Escape"){if(from=="B")kb="t:"+cur;go(from)}return}
  if(V=="T"){const R=[...app.querySelectorAll(".tn")];if(!R.length)return;
